@@ -1,6 +1,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
+
+vi.mock('../lib/supabase', () => ({
+  isSupabaseConfigured: false,
+  supabase: null,
+}));
 
 beforeEach(() => {
   window.localStorage.clear();

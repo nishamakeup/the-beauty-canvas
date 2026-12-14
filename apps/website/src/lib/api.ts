@@ -358,13 +358,17 @@ export async function submitBookingRequest(
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
   const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    apikey: supabaseAnonKey,
+  };
+  if (supabaseAnonKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${supabaseAnonKey}`;
+  }
+
   const response = await fetch(`${supabaseUrl}/functions/v1/submit-booking`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: supabaseAnonKey,
-      Authorization: `Bearer ${supabaseAnonKey}`,
-    },
+    headers,
     body: JSON.stringify(payload),
   });
 
