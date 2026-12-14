@@ -1,6 +1,6 @@
 import type { AdminUser } from '@beauty-canvas/shared-types';
 import type { Session } from '@supabase/supabase-js';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { registerAndroidPushToken } from '../lib/notifications';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
@@ -21,16 +21,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [pushNotice, setPushNotice] = useState<string | null>(null);
+  const registeredAdminRef = useRef<string | null>(null);
 
   const verifyAdminRow = async (authUserId: string): Promise<AdminUser | null> => {
-    const { data, error } = await supabase
-      .from('admin_users')
-      .select('*')
-      .eq('auth_user_id', authUserId)
-      .eq('is_active', true)
-      .maybeSingle();
-    if (error || !data) return null;
-    return data as AdminUser;
+    try {
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('*')
+        .eq('auth_user_id', authUserId)
+        .eq('is_active', true)
+        .maybeSingle();
+      if (error || !data) return null;
+      return data as AdminUser;
+    } catch {
+      return null;
+    }
   };
 
   useEffect(() => {
@@ -41,42 +46,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     let mounted = true;
 
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!mounted) return;
-      const activeSession = data.session;
-      if (activeSession?.user) {
-        const verified = await verifyAdminRow(activeSession.user.id);
-        if (verified) {
-          setSession(activeSession);
-          setAdminUser(verified);
-          const pushRes = await registerAndroidPushToken(verified.id);
-          if (pushRes.status === 'DENIED' && pushRes.message) {
-            setPushNotice(pushRes.message);
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (!mounted) return;
+        const activeSession = data.session;
+        if (activeSession?.user) {
+          const verified = await verifyAdminRow(activeSession.user.id);
+          if (!mounted) return;
+          if (verified) {
+            setSession(activeSession);
+            setAdminUser(verified);
+          } else {
+            await supabase.auth.signOut().catch(() => undefined);
+            setSession(null);
+            setAdminUser(null);
           }
-        } else {
-          await supabase.auth.signOut();
-          setSession(null);
-          setAdminUser(null);
         }
-      }
-      setLoading(false);
-    });
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, nextSession) => {
       if (!mounted) return;
-      if (!nextSession?.user) {
+      if (event === 'SIGNED_OUT' || !nextSession?.user) {
         setSession(null);
         setAdminUser(null);
+        registeredAdminRef.current = null;
         return;
       }
-      const verified = await verifyAdminRow(nextSession.user.id);
-      if (verified) {
+      if (event === 'TOKEN_REFRESHED') {
         setSession(nextSession);
-        setAdminUser(verified);
-      } else {
-        await supabase.auth.signOut();
-        setSession(null);
-        setAdminUser(null);
       }
     });
 
@@ -86,6 +88,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Register Android FCM token non-blockingly AFTER the dashboard has mounted cleanly
+  useEffect(() => {
+    const adminId = adminUser?.id;
+    if (!adminId || registeredAdminRef.current === adminId) return;
+    registeredAdminRef.current = adminId;
+
+    const timer = setTimeout(() => {
+      registerAndroidPushToken(adminId)
+        .then((res) => {
+          if (res.status === 'DENIED' && res.message) {
+            setPushNotice(res.message);
+          }
+        })
+        .catch(() => undefined);
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [adminUser?.id]);
+
   const signIn = async (email: string, password: string): Promise<{ error?: string }> => {
     if (!isSupabaseConfigured) {
       return {
@@ -94,34 +115,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-    if (error || !data.user || !data.session) {
-      return { error: error?.message || 'Invalid credentials' };
-    }
+      if (error || !data.user || !data.session) {
+        return { error: error?.message || 'Invalid credentials' };
+      }
 
-    const verified = await verifyAdminRow(data.user.id);
-    if (!verified) {
-      await supabase.auth.signOut();
-      return { error: 'UNAUTHORIZED_ADMIN' };
-    }
+      const verified = await verifyAdminRow(data.user.id);
+      if (!verified) {
+        await supabase.auth.signOut().catch(() => undefined);
+        return { error: 'UNAUTHORIZED_ADMIN' };
+      }
 
-    setSession(data.session);
-    setAdminUser(verified);
-    const pushRes = await registerAndroidPushToken(verified.id);
-    if (pushRes.status === 'DENIED' && pushRes.message) {
-      setPushNotice(pushRes.message);
+      setSession(data.session);
+      setAdminUser(verified);
+      return {};
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Unable to sign in.' };
     }
-    return {};
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut().catch(() => undefined);
     setSession(null);
     setAdminUser(null);
+    registeredAdminRef.current = null;
   };
 
   const sendPasswordReset = async (email: string): Promise<{ error?: string }> => {

@@ -53,14 +53,21 @@ export function DashboardScreen({
   useEffect(() => {
     loadData();
 
-    const channel = supabase
-      .channel('dashboard-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, loadData)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, loadData)
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      channel = supabase
+        .channel('dashboard-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, loadData)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, loadData)
+        .subscribe();
+    } catch {
+      // Realtime optional fallback
+    }
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel).catch(() => undefined);
+      }
     };
   }, [loadData]);
 

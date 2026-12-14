@@ -3,15 +3,19 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from './supabase';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+try {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  });
+} catch {
+  // Ignore if native module is unavailable
+}
 
 export interface PushRegistrationOutcome {
   status: 'REGISTERED' | 'DENIED' | 'UNAVAILABLE' | 'ERROR';
@@ -25,38 +29,38 @@ export async function registerAndroidPushToken(
     return { status: 'UNAVAILABLE', message: 'Supabase is not configured.' };
   }
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('beauty-canvas-alerts', {
-      name: 'Booking & Studio Alerts',
-      importance: Notifications.AndroidImportance.MAX,
-      vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#C99C98',
-    });
-  }
-
-  if (!Device.isDevice) {
-    return {
-      status: 'UNAVAILABLE',
-      message: 'Push tokens require a physical Android device.',
-    };
-  }
-
-  const { status: existingStatus } = await Notifications.getPermissionsAsync();
-  let finalStatus = existingStatus;
-  if (existingStatus !== 'granted') {
-    const { status } = await Notifications.requestPermissionsAsync();
-    finalStatus = status;
-  }
-
-  if (finalStatus !== 'granted') {
-    return {
-      status: 'DENIED',
-      message:
-        'Notification permission was declined. You can enable it later in Android Settings.',
-    };
-  }
-
   try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('beauty-canvas-alerts', {
+        name: 'Booking & Studio Alerts',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#C99C98',
+      });
+    }
+
+    if (!Device.isDevice) {
+      return {
+        status: 'UNAVAILABLE',
+        message: 'Push tokens require a physical Android device.',
+      };
+    }
+
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
+    let finalStatus = existingStatus;
+    if (existingStatus !== 'granted') {
+      const { status } = await Notifications.requestPermissionsAsync();
+      finalStatus = status;
+    }
+
+    if (finalStatus !== 'granted') {
+      return {
+        status: 'DENIED',
+        message:
+          'Notification permission was declined. You can enable it later in Android Settings.',
+      };
+    }
+
     // Uses native FCM device token on Android
     const pushToken = await Notifications.getDevicePushTokenAsync();
     const tokenValue =
