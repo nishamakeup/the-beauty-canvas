@@ -27,6 +27,7 @@
     },
     "plugins": [
       "./plugins/withReleaseSigning",
+      "./plugins/withOptionalGoogleServices",
       "expo-secure-store",
       [
         "expo-notifications",
