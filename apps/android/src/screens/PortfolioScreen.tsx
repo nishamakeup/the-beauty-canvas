@@ -1,8 +1,8 @@
-import { BRAND_PALETTE, SERVICE_CATEGORY_LABELS } from '@beauty-canvas/shared-constants';
+import { SERVICE_CATEGORY_LABELS, type BrandPalette } from '@beauty-canvas/shared-constants';
 import type { PortfolioItem, ServiceCategory } from '@beauty-canvas/shared-types';
 import { validatePortfolioFile } from '@beauty-canvas/validation';
 import * as ImagePicker from 'expo-image-picker';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppLanguage } from '../context/AppLanguageContext';
+import { useAppTheme } from '../context/AppThemeContext';
 import {
   deletePortfolioItem,
   fetchAllPortfolioItems,
@@ -31,6 +32,8 @@ const CATEGORIES = Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategory[];
 
 export function PortfolioScreen() {
   const { language } = useAppLanguage();
+  const { palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const [items, setItems] = useState<PortfolioItem[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -240,7 +243,7 @@ export function PortfolioScreen() {
                     <Switch
                       value={item.is_published}
                       onValueChange={() => handleTogglePublish(item)}
-                      trackColor={{ true: BRAND_PALETTE.success, false: BRAND_PALETTE.borderSubtle }}
+                      trackColor={{ true: palette.success, false: palette.borderSubtle }}
                     />
                   </View>
                 </View>
@@ -255,9 +258,9 @@ export function PortfolioScreen() {
                 </Pressable>
                 <Pressable
                   onPress={() => handleDelete(item)}
-                  style={[styles.smallBtn, { borderColor: BRAND_PALETTE.error }]}
+                  style={[styles.smallBtn, { borderColor: palette.error }]}
                 >
-                  <Text style={[styles.smallBtnText, { color: BRAND_PALETTE.error }]}>Delete</Text>
+                  <Text style={[styles.smallBtnText, { color: palette.error }]}>Delete</Text>
                 </Pressable>
               </View>
             </View>
@@ -288,7 +291,7 @@ export function PortfolioScreen() {
                       <Text
                         style={[
                           styles.catChipText,
-                          category === cat && { color: BRAND_PALETTE.white },
+                          category === cat && { color: palette.white },
                         ]}
                       >
                         {SERVICE_CATEGORY_LABELS[cat].en}
@@ -299,22 +302,45 @@ export function PortfolioScreen() {
               </ScrollView>
 
               <Text style={styles.label}>Title (English) *</Text>
-              <TextInput value={titleEn} onChangeText={setTitleEn} style={styles.input} />
+              <TextInput
+                value={titleEn}
+                onChangeText={setTitleEn}
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Title (Hindi) *</Text>
-              <TextInput value={titleHi} onChangeText={setTitleHi} style={styles.input} />
+              <TextInput
+                value={titleHi}
+                onChangeText={setTitleHi}
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Caption (English)</Text>
-              <TextInput value={captionEn} onChangeText={setCaptionEn} multiline style={styles.input} />
+              <TextInput
+                value={captionEn}
+                onChangeText={setCaptionEn}
+                multiline
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Caption (Hindi)</Text>
-              <TextInput value={captionHi} onChangeText={setCaptionHi} multiline style={styles.input} />
+              <TextInput
+                value={captionHi}
+                onChangeText={setCaptionHi}
+                multiline
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Display Order</Text>
               <TextInput
                 value={displayOrder}
                 onChangeText={setDisplayOrder}
                 keyboardType="number-pad"
+                placeholderTextColor={palette.softTaupe}
                 style={styles.input}
               />
 
@@ -327,8 +353,8 @@ export function PortfolioScreen() {
 
               {uploading && (
                 <View style={{ marginTop: 12 }}>
-                  <ActivityIndicator color={BRAND_PALETTE.deepBrown} />
-                  <Text style={{ textAlign: 'center', fontSize: 12, marginTop: 4 }}>
+                  <ActivityIndicator color={palette.deepBrown} />
+                  <Text style={{ textAlign: 'center', fontSize: 12, marginTop: 4, color: palette.deepBrownMuted }}>
                     Optimising & uploading... {uploadProgress}%
                   </Text>
                 </View>
@@ -398,119 +424,121 @@ export function PortfolioScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BRAND_PALETTE.warmIvory },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: BRAND_PALETTE.white,
-    borderBottomWidth: 1,
-    borderBottomColor: BRAND_PALETTE.borderSubtle,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  heading: { fontSize: 17, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  uploadBtn: {
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-  },
-  uploadBtnText: { color: BRAND_PALETTE.white, fontSize: 12, fontWeight: '700' },
-  listContent: { padding: 16, paddingBottom: 36 },
-  emptyCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 24,
-  },
-  emptyText: { textAlign: 'center', fontSize: 13, lineHeight: 20, color: BRAND_PALETTE.deepBrownMuted },
-  card: {
-    marginBottom: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 14,
-  },
-  cardRow: { flexDirection: 'row', gap: 12 },
-  thumb: { width: 84, height: 105, borderRadius: 12, backgroundColor: BRAND_PALETTE.champagneBeige },
-  privateThumb: { alignItems: 'center', justifyContent: 'center' },
-  privateThumbText: { fontSize: 11, fontWeight: '700', color: BRAND_PALETTE.deepBrownMuted },
-  catLabel: { fontSize: 11, fontWeight: '700', color: BRAND_PALETTE.softTaupe, textTransform: 'uppercase' },
-  itemTitle: { marginTop: 2, fontSize: 15, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  itemCaption: { marginTop: 2, fontSize: 12, color: BRAND_PALETTE.deepBrownMuted },
-  publishRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-  publishLabel: { fontSize: 12, fontWeight: '600', color: BRAND_PALETTE.deepBrown },
-  actionsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  smallBtn: {
-    flex: 1,
-    minHeight: 36,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  smallBtnText: { fontSize: 12, fontWeight: '600', color: BRAND_PALETTE.deepBrown },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(73,59,54,0.6)',
-    justifyContent: 'center',
-    padding: 16,
-  },
-  modalScroll: { flexGrow: 1, justifyContent: 'center' },
-  modalCard: { backgroundColor: BRAND_PALETTE.white, borderRadius: 20, padding: 18 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: BRAND_PALETTE.deepBrown, marginBottom: 12 },
-  previewImg: { width: '100%', height: 180, borderRadius: 12, marginBottom: 10 },
-  label: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrownMuted, marginTop: 8, marginBottom: 4 },
-  input: {
-    minHeight: 42,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
-  },
-  catChip: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  catChipActive: { backgroundColor: BRAND_PALETTE.deepBrown, borderColor: BRAND_PALETTE.deepBrown },
-  catChipText: { fontSize: 12, fontWeight: '600', color: BRAND_PALETTE.deepBrown },
-  modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
-  cancelModalBtn: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cancelModalText: { fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  saveModalBtn: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  saveModalText: { fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.white },
-  webPreviewCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    overflow: 'hidden',
-  },
-  webPreviewImg: { width: '100%', height: 260, backgroundColor: BRAND_PALETTE.champagneBeige },
-});
+const createStyles = (palette: BrandPalette) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: palette.warmIvory },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: palette.white,
+      borderBottomWidth: 1,
+      borderBottomColor: palette.borderSubtle,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    heading: { fontSize: 17, fontWeight: '700', color: palette.deepBrown },
+    uploadBtn: {
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      paddingHorizontal: 16,
+      paddingVertical: 9,
+    },
+    uploadBtnText: { color: palette.white, fontSize: 12, fontWeight: '700' },
+    listContent: { padding: 16, paddingBottom: 36 },
+    emptyCard: {
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 24,
+    },
+    emptyText: { textAlign: 'center', fontSize: 13, lineHeight: 20, color: palette.deepBrownMuted },
+    card: {
+      marginBottom: 12,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 14,
+    },
+    cardRow: { flexDirection: 'row', gap: 12 },
+    thumb: { width: 84, height: 105, borderRadius: 12, backgroundColor: palette.champagneBeige },
+    privateThumb: { alignItems: 'center', justifyContent: 'center' },
+    privateThumbText: { fontSize: 11, fontWeight: '700', color: palette.deepBrownMuted },
+    catLabel: { fontSize: 11, fontWeight: '700', color: palette.softTaupe, textTransform: 'uppercase' },
+    itemTitle: { marginTop: 2, fontSize: 15, fontWeight: '700', color: palette.deepBrown },
+    itemCaption: { marginTop: 2, fontSize: 12, color: palette.deepBrownMuted },
+    publishRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+    publishLabel: { fontSize: 12, fontWeight: '600', color: palette.deepBrown },
+    actionsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
+    smallBtn: {
+      flex: 1,
+      minHeight: 36,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    smallBtnText: { fontSize: 12, fontWeight: '600', color: palette.deepBrown },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(22,17,15,0.68)',
+      justifyContent: 'center',
+      padding: 16,
+    },
+    modalScroll: { flexGrow: 1, justifyContent: 'center' },
+    modalCard: { backgroundColor: palette.white, borderRadius: 20, padding: 18 },
+    modalTitle: { fontSize: 18, fontWeight: '700', color: palette.deepBrown, marginBottom: 12 },
+    previewImg: { width: '100%', height: 180, borderRadius: 12, marginBottom: 10 },
+    label: { fontSize: 12, fontWeight: '700', color: palette.deepBrownMuted, marginTop: 8, marginBottom: 4 },
+    input: {
+      minHeight: 42,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      fontSize: 14,
+      color: palette.deepBrown,
+    },
+    catChip: {
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    catChipActive: { backgroundColor: palette.deepBrown, borderColor: palette.deepBrown },
+    catChipText: { fontSize: 12, fontWeight: '600', color: palette.deepBrown },
+    modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
+    cancelModalBtn: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    cancelModalText: { fontSize: 13, fontWeight: '700', color: palette.deepBrown },
+    saveModalBtn: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    saveModalText: { fontSize: 13, fontWeight: '700', color: palette.white },
+    webPreviewCard: {
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      overflow: 'hidden',
+    },
+    webPreviewImg: { width: '100%', height: 260, backgroundColor: palette.champagneBeige },
+  });

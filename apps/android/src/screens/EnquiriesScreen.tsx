@@ -1,7 +1,7 @@
 import {
-  BRAND_PALETTE,
   ENQUIRY_STATUS_META,
   ENQUIRY_STATUSES,
+  type BrandPalette,
 } from '@beauty-canvas/shared-constants';
 import type { Enquiry, EnquiryStatus } from '@beauty-canvas/shared-types';
 import { useFocusEffect } from '@react-navigation/native';
@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAppLanguage } from '../context/AppLanguageContext';
+import { useAppTheme } from '../context/AppThemeContext';
 import { fetchAllEnquiries } from '../lib/api';
 import { supabase } from '../lib/supabase';
 
@@ -28,6 +29,8 @@ interface EnquiriesScreenProps {
 
 export function EnquiriesScreen({ initialFilter, onSelectEnquiry }: EnquiriesScreenProps) {
   const { language, t } = useAppLanguage();
+  const { palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | EnquiryStatus>(
@@ -96,7 +99,7 @@ export function EnquiriesScreen({ initialFilter, onSelectEnquiry }: EnquiriesScr
           value={search}
           onChangeText={setSearch}
           placeholder={t.android.enquiries.searchPlaceholder}
-          placeholderTextColor={BRAND_PALETTE.softTaupe}
+          placeholderTextColor={palette.softTaupe}
           style={styles.searchInput}
         />
 
@@ -161,102 +164,103 @@ export function EnquiriesScreen({ initialFilter, onSelectEnquiry }: EnquiriesScr
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BRAND_PALETTE.warmIvory },
-  topControls: {
-    backgroundColor: BRAND_PALETTE.white,
-    borderBottomWidth: 1,
-    borderBottomColor: BRAND_PALETTE.borderSubtle,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 10,
-  },
-  searchInput: {
-    minHeight: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 14,
-    fontSize: 14,
-    color: BRAND_PALETTE.deepBrown,
-  },
-  filterRow: {
-    gap: 8,
-    paddingTop: 10,
-    paddingBottom: 2,
-  },
-  chip: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  chipActive: {
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    borderColor: BRAND_PALETTE.deepBrown,
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: BRAND_PALETTE.deepBrown,
-  },
-  chipTextActive: {
-    color: BRAND_PALETTE.white,
-  },
-  listContent: {
-    padding: 16,
-    paddingBottom: 32,
-  },
-  card: {
-    marginBottom: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 16,
-  },
-  rowBetween: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  codeText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: BRAND_PALETTE.softTaupe,
-    letterSpacing: 0.8,
-  },
-  nameText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: BRAND_PALETTE.deepBrown,
-  },
-  serviceText: {
-    marginTop: 2,
-    fontSize: 13,
-    fontWeight: '600',
-    color: BRAND_PALETTE.dustyRose,
-  },
-  metaText: {
-    marginTop: 6,
-    fontSize: 12,
-    color: BRAND_PALETTE.deepBrownMuted,
-  },
-  phoneText: {
-    marginTop: 4,
-    fontSize: 12,
-    color: BRAND_PALETTE.softTaupe,
-  },
-  emptyBox: {
-    padding: 32,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 13,
-    color: BRAND_PALETTE.deepBrownMuted,
-  },
-});
+const createStyles = (palette: BrandPalette) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: palette.warmIvory },
+    topControls: {
+      backgroundColor: palette.white,
+      borderBottomWidth: 1,
+      borderBottomColor: palette.borderSubtle,
+      paddingHorizontal: 16,
+      paddingTop: 12,
+      paddingBottom: 10,
+    },
+    searchInput: {
+      minHeight: 44,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 14,
+      fontSize: 14,
+      color: palette.deepBrown,
+    },
+    filterRow: {
+      gap: 8,
+      paddingTop: 10,
+      paddingBottom: 2,
+    },
+    chip: {
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+    },
+    chipActive: {
+      backgroundColor: palette.deepBrown,
+      borderColor: palette.deepBrown,
+    },
+    chipText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: palette.deepBrown,
+    },
+    chipTextActive: {
+      color: palette.white,
+    },
+    listContent: {
+      padding: 16,
+      paddingBottom: 32,
+    },
+    card: {
+      marginBottom: 12,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 16,
+    },
+    rowBetween: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 6,
+    },
+    codeText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: palette.softTaupe,
+      letterSpacing: 0.8,
+    },
+    nameText: {
+      fontSize: 16,
+      fontWeight: '700',
+      color: palette.deepBrown,
+    },
+    serviceText: {
+      marginTop: 2,
+      fontSize: 13,
+      fontWeight: '600',
+      color: palette.dustyRose,
+    },
+    metaText: {
+      marginTop: 6,
+      fontSize: 12,
+      color: palette.deepBrownMuted,
+    },
+    phoneText: {
+      marginTop: 4,
+      fontSize: 12,
+      color: palette.softTaupe,
+    },
+    emptyBox: {
+      padding: 32,
+      alignItems: 'center',
+    },
+    emptyText: {
+      fontSize: 13,
+      color: palette.deepBrownMuted,
+    },
+  });

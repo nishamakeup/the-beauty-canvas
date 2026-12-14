@@ -26,17 +26,17 @@ export function ContactSection({ contact }: ContactSectionProps) {
   const visibleCardCount = 3 + (hasPhone ? 1 : 0);
 
   return (
-    <section id="contact" className="border-b border-[#DFD2C4] bg-[#FFFFFF] py-16 sm:py-20">
+    <section id="contact" className="border-b border-[var(--tbc-border)] bg-[var(--tbc-surface)] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold tracking-[0.22em] text-[#C99C98] uppercase">
+            <p className="text-xs font-semibold tracking-[0.22em] text-[var(--tbc-rose)] uppercase">
               {t.contact.eyebrow}
             </p>
-            <h2 className="font-editorial mt-2 text-3xl font-medium text-[#493B36] sm:text-4xl">
+            <h2 className="font-editorial mt-2 text-3xl font-medium text-[var(--tbc-ink)] sm:text-4xl">
               {t.contact.heading}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#6E5B54]">
+            <p className="mt-4 text-base leading-relaxed text-[var(--tbc-ink-muted)]">
               {t.contact.subtitle}
             </p>
 
@@ -47,7 +47,7 @@ export function ContactSection({ contact }: ContactSectionProps) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#493B36] px-6 py-3 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3A2E2A]"
+                    className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[var(--tbc-btn-bg)] px-6 py-3 text-sm font-semibold text-[var(--tbc-btn-text)] transition-colors hover:bg-[var(--tbc-btn-hover)]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>{t.contact.whatsappCta}</span>
@@ -60,8 +60,8 @@ export function ContactSection({ contact }: ContactSectionProps) {
                     rel="noopener noreferrer"
                     className={`inline-flex min-h-[48px] items-center gap-2.5 rounded-full px-6 py-3 text-sm font-semibold transition-colors ${
                       whatsappUrl
-                        ? 'border border-[#493B36] text-[#493B36] hover:bg-[#F7F3EE]'
-                        : 'bg-[#493B36] text-[#FFFFFF] hover:bg-[#3A2E2A]'
+                        ? 'border border-[var(--tbc-ink)] text-[var(--tbc-ink)] hover:bg-[var(--tbc-bg)]'
+                        : 'bg-[var(--tbc-btn-bg)] text-[var(--tbc-btn-text)] hover:bg-[var(--tbc-btn-hover)]'
                     }`}
                   >
                     <Instagram className="h-4 w-4" />
@@ -78,40 +78,40 @@ export function ContactSection({ contact }: ContactSectionProps) {
             }`}
           >
             {hasPhone && (
-              <div className="rounded-2xl border border-[#DFD2C4] bg-[#FCF9F6] p-5">
-                <Phone className="h-5 w-5 text-[#C99C98]" />
-                <p className="mt-3 text-xs font-semibold tracking-wider text-[#A9978A] uppercase">
+              <div className="rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] p-5">
+                <Phone className="h-5 w-5 text-[var(--tbc-rose)]" />
+                <p className="mt-3 text-xs font-semibold tracking-wider text-[var(--tbc-taupe)] uppercase">
                   {t.contact.phoneLabel}
                 </p>
                 <a
                   href={`tel:${contact.phone}`}
-                  className="mt-1 block text-sm font-semibold text-[#493B36] hover:underline"
+                  className="mt-1 block text-sm font-semibold text-[var(--tbc-ink)] hover:underline"
                 >
                   {contact.phone}
                 </a>
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#DFD2C4] bg-[#FCF9F6] p-5">
-              <Mail className="h-5 w-5 text-[#C99C98]" />
-              <p className="mt-3 text-xs font-semibold tracking-wider text-[#A9978A] uppercase">
+            <div className="rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] p-5">
+              <Mail className="h-5 w-5 text-[var(--tbc-rose)]" />
+              <p className="mt-3 text-xs font-semibold tracking-wider text-[var(--tbc-taupe)] uppercase">
                 {t.contact.emailLabel}
               </p>
               {contact.email ? (
                 <a
                   href={`mailto:${contact.email}`}
-                  className="mt-1 block break-all text-sm font-semibold text-[#493B36] hover:underline"
+                  className="mt-1 block break-all text-sm font-semibold text-[var(--tbc-ink)] hover:underline"
                 >
                   {contact.email}
                 </a>
               ) : (
-                <p className="mt-1 text-sm text-[#6E5B54]">{t.contact.notConfigured}</p>
+                <p className="mt-1 text-sm text-[var(--tbc-ink-muted)]">{t.contact.notConfigured}</p>
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#DFD2C4] bg-[#FCF9F6] p-5">
-              <Instagram className="h-5 w-5 text-[#C99C98]" />
-              <p className="mt-3 text-xs font-semibold tracking-wider text-[#A9978A] uppercase">
+            <div className="rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] p-5">
+              <Instagram className="h-5 w-5 text-[var(--tbc-rose)]" />
+              <p className="mt-3 text-xs font-semibold tracking-wider text-[var(--tbc-taupe)] uppercase">
                 {t.contact.instagramLabel}
               </p>
               {instagramHref ? (
@@ -119,24 +119,24 @@ export function ContactSection({ contact }: ContactSectionProps) {
                   href={instagramHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 block break-words text-sm font-semibold text-[#493B36] hover:underline"
+                  className="mt-1 block break-words text-sm font-semibold text-[var(--tbc-ink)] hover:underline"
                 >
                   {contact.instagram_handle || instagramHref}
                 </a>
               ) : (
-                <p className="mt-1 text-sm text-[#6E5B54]">{t.contact.notConfigured}</p>
+                <p className="mt-1 text-sm text-[var(--tbc-ink-muted)]">{t.contact.notConfigured}</p>
               )}
             </div>
 
-            <div className="rounded-2xl border border-[#DFD2C4] bg-[#FCF9F6] p-5">
-              <MapPin className="h-5 w-5 text-[#C99C98]" />
-              <p className="mt-3 text-xs font-semibold tracking-wider text-[#A9978A] uppercase">
+            <div className="rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] p-5">
+              <MapPin className="h-5 w-5 text-[var(--tbc-rose)]" />
+              <p className="mt-3 text-xs font-semibold tracking-wider text-[var(--tbc-taupe)] uppercase">
                 {t.contact.locationLabel}
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#493B36]">
+              <p className="mt-1 text-sm font-semibold text-[var(--tbc-ink)]">
                 {language === 'hi' ? contact.location_hi : contact.location_en}
               </p>
-              <p className="mt-1 text-xs text-[#6E5B54]">
+              <p className="mt-1 text-xs text-[var(--tbc-ink-muted)]">
                 {language === 'hi' ? contact.studio_note_hi : contact.studio_note_en}
               </p>
             </div>

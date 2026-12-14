@@ -1,5 +1,49 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --tbc-bg: #F7F3EE;
+  --tbc-surface: #FFFFFF;
+  --tbc-surface-alt: #FCF9F6;
+  --tbc-champagne: #E8D9C8;
+  --tbc-border: #DFD2C4;
+  --tbc-ink: #493B36;
+  --tbc-ink-hover: #3A2E2A;
+  --tbc-ink-muted: #6E5B54;
+  --tbc-taupe: #A9978A;
+  --tbc-rose: #C99C98;
+  --tbc-rose-strong: #9E6B66;
+  --tbc-btn-bg: #493B36;
+  --tbc-btn-hover: #3A2E2A;
+  --tbc-btn-text: #FFFFFF;
+  --tbc-success-bg: #EEF4EF;
+  --tbc-success-text: #3F6245;
+  --tbc-error-bg: #FAEEEE;
+  --tbc-error-text: #9E4747;
+}
+
+html.dark {
+  --tbc-bg: #16110F;
+  --tbc-surface: #211A17;
+  --tbc-surface-alt: #2A211D;
+  --tbc-champagne: #362B26;
+  --tbc-border: #3E312B;
+  --tbc-ink: #F4ECE4;
+  --tbc-ink-hover: #FFFFFF;
+  --tbc-ink-muted: #C8B8AB;
+  --tbc-taupe: #B09E91;
+  --tbc-rose: #D6ABA7;
+  --tbc-rose-strong: #E2BCB8;
+  --tbc-btn-bg: #E8D9C8;
+  --tbc-btn-hover: #F4ECE4;
+  --tbc-btn-text: #16110F;
+  --tbc-success-bg: #1C2B1F;
+  --tbc-success-text: #8CC594;
+  --tbc-error-bg: #2E1B1B;
+  --tbc-error-text: #EB9B9B;
+}
+
 @theme {
   --color-ivory: #F7F3EE;
   --color-champagne: #E8D9C8;
@@ -17,8 +61,9 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #F7F3EE;
-    color: #493B36;
+    background-color: var(--tbc-bg);
+    color: var(--tbc-ink);
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1, h2, h3, .font-editorial {

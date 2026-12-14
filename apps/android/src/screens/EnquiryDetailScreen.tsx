@@ -1,12 +1,12 @@
 import {
   ALLOWED_ENQUIRY_TRANSITIONS,
-  BRAND_PALETTE,
   ENQUIRY_STATUS_META,
+  type BrandPalette,
 } from '@beauty-canvas/shared-constants';
 import type { Enquiry, EnquiryStatus, EnquiryStatusHistory } from '@beauty-canvas/shared-types';
 import { minutesToTime, timeToMinutes } from '@beauty-canvas/validation';
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAppLanguage } from '../context/AppLanguageContext';
+import { useAppTheme } from '../context/AppThemeContext';
 import {
   confirmEnquiryAppointment,
   fetchEnquiryHistory,
@@ -34,6 +35,8 @@ interface EnquiryDetailScreenProps {
 
 export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: EnquiryDetailScreenProps) {
   const { language, t } = useAppLanguage();
+  const { palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const [enquiry, setEnquiry] = useState<Enquiry>(initialEnquiry);
   const [notes, setNotes] = useState(initialEnquiry.internal_notes ?? '');
   const [history, setHistory] = useState<EnquiryStatusHistory[]>([]);
@@ -166,12 +169,14 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
 
         <View style={styles.contactBtns}>
           <Pressable onPress={handleWhatsApp} style={styles.contactBtn}>
-            <Ionicons name="logo-whatsapp" size={16} color={BRAND_PALETTE.white} />
-            <Text style={styles.contactBtnText}>{t.android.enquiries.openWhatsApp}</Text>
+            <Ionicons name="logo-whatsapp" size={16} color="#FFFFFF" />
+            <Text style={[styles.contactBtnText, { color: '#FFFFFF' }]}>
+              {t.android.enquiries.openWhatsApp}
+            </Text>
           </Pressable>
           <Pressable onPress={handleCall} style={[styles.contactBtn, styles.callBtn]}>
-            <Ionicons name="call-outline" size={16} color={BRAND_PALETTE.deepBrown} />
-            <Text style={[styles.contactBtnText, { color: BRAND_PALETTE.deepBrown }]}>
+            <Ionicons name="call-outline" size={16} color={palette.deepBrown} />
+            <Text style={[styles.contactBtnText, { color: palette.deepBrown }]}>
               {t.android.enquiries.callCustomer}
             </Text>
           </Pressable>
@@ -202,7 +207,7 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
           multiline
           numberOfLines={4}
           placeholder="Add quotation details, skin notes, travel fee or follow-up reminders..."
-          placeholderTextColor={BRAND_PALETTE.softTaupe}
+          placeholderTextColor={palette.softTaupe}
           style={styles.notesInput}
         />
         <Pressable onPress={handleSaveNotes} disabled={busy} style={styles.secondaryBtn}>
@@ -213,7 +218,7 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
       {/* Actions & Status Transitions */}
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Workflow Actions</Text>
-        {busy ? <ActivityIndicator color={BRAND_PALETTE.deepBrown} style={{ marginVertical: 10 }} /> : null}
+        {busy ? <ActivityIndicator color={palette.deepBrown} style={{ marginVertical: 10 }} /> : null}
 
         <View style={styles.actionStack}>
           {allowedTransitions.map((nextSt) => {
@@ -234,7 +239,7 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
                 <Text
                   style={[
                     styles.statusBtnText,
-                    (isConfirm || isCancel) && { color: BRAND_PALETTE.white },
+                    (isConfirm || isCancel) && { color: palette.white },
                   ]}
                 >
                   {isConfirm
@@ -280,6 +285,7 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
               onChangeText={setApptDate}
               style={styles.modalInput}
               placeholder="2026-12-20"
+              placeholderTextColor={palette.softTaupe}
             />
             <Text style={styles.label}>Start Time (HH:MM)</Text>
             <TextInput
@@ -287,6 +293,7 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
               onChangeText={setStartTime}
               style={styles.modalInput}
               placeholder="10:00"
+              placeholderTextColor={palette.softTaupe}
             />
             <Text style={styles.label}>End Time (HH:MM)</Text>
             <TextInput
@@ -294,6 +301,7 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
               onChangeText={setEndTime}
               style={styles.modalInput}
               placeholder="12:00"
+              placeholderTextColor={palette.softTaupe}
             />
             <View style={styles.modalActions}>
               <Pressable
@@ -307,7 +315,7 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
                 onPress={() => submitConfirmation(false)}
                 style={styles.confirmModalBtn}
               >
-                <Text style={{ color: BRAND_PALETTE.white, fontWeight: '700' }}>
+                <Text style={{ color: palette.white, fontWeight: '700' }}>
                   {busy ? 'Confirming...' : 'Confirm Slot'}
                 </Text>
               </Pressable>
@@ -320,6 +328,8 @@ export function EnquiryDetailScreen({ enquiry: initialEnquiry, onUpdated }: Enqu
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
+  const { palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
@@ -328,127 +338,129 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BRAND_PALETTE.warmIvory },
-  content: { padding: 16, paddingBottom: 40 },
-  card: {
-    marginBottom: 14,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 16,
-  },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  code: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.softTaupe },
-  name: { marginTop: 8, fontSize: 22, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  service: { marginTop: 2, fontSize: 14, fontWeight: '600', color: BRAND_PALETTE.dustyRose },
-  contactBtns: { flexDirection: 'row', gap: 10, marginTop: 14, marginBottom: 14 },
-  contactBtn: {
-    flex: 1,
-    minHeight: 42,
-    borderRadius: 999,
-    backgroundColor: '#256D4B',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  callBtn: {
-    backgroundColor: BRAND_PALETTE.champagneBeige,
-  },
-  contactBtnText: { color: BRAND_PALETTE.white, fontSize: 13, fontWeight: '700' },
-  detailGrid: { borderTopWidth: 1, borderTopColor: BRAND_PALETTE.borderSubtle, paddingTop: 12, gap: 10 },
-  detailRow: {},
-  detailLabel: { fontSize: 11, fontWeight: '700', color: BRAND_PALETTE.softTaupe, textTransform: 'uppercase' },
-  detailValue: { marginTop: 2, fontSize: 14, color: BRAND_PALETTE.deepBrown },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: BRAND_PALETTE.deepBrown, marginBottom: 10 },
-  notesInput: {
-    minHeight: 90,
-    textAlignVertical: 'top',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    padding: 12,
-    fontSize: 14,
-    color: BRAND_PALETTE.deepBrown,
-  },
-  secondaryBtn: {
-    marginTop: 10,
-    minHeight: 42,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 18,
-  },
-  secondaryBtnText: { fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  actionStack: { gap: 10 },
-  statusBtn: {
-    minHeight: 44,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  confirmBtn: {
-    backgroundColor: BRAND_PALETTE.success,
-    borderColor: BRAND_PALETTE.success,
-  },
-  cancelBtn: {
-    backgroundColor: BRAND_PALETTE.error,
-    borderColor: BRAND_PALETTE.error,
-  },
-  statusBtnText: { fontSize: 14, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  historyItem: {
-    borderLeftWidth: 2,
-    borderLeftColor: BRAND_PALETTE.dustyRose,
-    paddingLeft: 10,
-    marginBottom: 10,
-  },
-  historyTitle: { fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  historyMeta: { fontSize: 11, color: BRAND_PALETTE.softTaupe, marginTop: 2 },
-  historyNote: { fontSize: 12, color: BRAND_PALETTE.deepBrownMuted, marginTop: 3 },
-  mutedText: { fontSize: 13, color: BRAND_PALETTE.deepBrownMuted },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(73, 59, 54, 0.55)',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    backgroundColor: BRAND_PALETTE.white,
-    borderRadius: 20,
-    padding: 20,
-  },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: BRAND_PALETTE.deepBrown, marginBottom: 14 },
-  label: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrownMuted, marginTop: 10, marginBottom: 4 },
-  modalInput: {
-    minHeight: 44,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 12,
-    fontSize: 14,
-  },
-  modalActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
-    marginTop: 18,
-  },
-  confirmModalBtn: {
-    marginTop: 10,
-    minHeight: 42,
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const createStyles = (palette: BrandPalette) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: palette.warmIvory },
+    content: { padding: 16, paddingBottom: 40 },
+    card: {
+      marginBottom: 14,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 16,
+    },
+    rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    code: { fontSize: 12, fontWeight: '700', color: palette.softTaupe },
+    name: { marginTop: 8, fontSize: 22, fontWeight: '700', color: palette.deepBrown },
+    service: { marginTop: 2, fontSize: 14, fontWeight: '600', color: palette.dustyRose },
+    contactBtns: { flexDirection: 'row', gap: 10, marginTop: 14, marginBottom: 14 },
+    contactBtn: {
+      flex: 1,
+      minHeight: 42,
+      borderRadius: 999,
+      backgroundColor: '#256D4B',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+    },
+    callBtn: {
+      backgroundColor: palette.champagneBeige,
+    },
+    contactBtnText: { color: palette.white, fontSize: 13, fontWeight: '700' },
+    detailGrid: { borderTopWidth: 1, borderTopColor: palette.borderSubtle, paddingTop: 12, gap: 10 },
+    detailRow: {},
+    detailLabel: { fontSize: 11, fontWeight: '700', color: palette.softTaupe, textTransform: 'uppercase' },
+    detailValue: { marginTop: 2, fontSize: 14, color: palette.deepBrown },
+    sectionTitle: { fontSize: 15, fontWeight: '700', color: palette.deepBrown, marginBottom: 10 },
+    notesInput: {
+      minHeight: 90,
+      textAlignVertical: 'top',
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      padding: 12,
+      fontSize: 14,
+      color: palette.deepBrown,
+    },
+    secondaryBtn: {
+      marginTop: 10,
+      minHeight: 42,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 18,
+    },
+    secondaryBtnText: { fontSize: 13, fontWeight: '700', color: palette.deepBrown },
+    actionStack: { gap: 10 },
+    statusBtn: {
+      minHeight: 44,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    confirmBtn: {
+      backgroundColor: palette.success,
+      borderColor: palette.success,
+    },
+    cancelBtn: {
+      backgroundColor: palette.error,
+      borderColor: palette.error,
+    },
+    statusBtnText: { fontSize: 14, fontWeight: '700', color: palette.deepBrown },
+    historyItem: {
+      borderLeftWidth: 2,
+      borderLeftColor: palette.dustyRose,
+      paddingLeft: 10,
+      marginBottom: 10,
+    },
+    historyTitle: { fontSize: 13, fontWeight: '700', color: palette.deepBrown },
+    historyMeta: { fontSize: 11, color: palette.softTaupe, marginTop: 2 },
+    historyNote: { fontSize: 12, color: palette.deepBrownMuted, marginTop: 3 },
+    mutedText: { fontSize: 13, color: palette.deepBrownMuted },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(22, 17, 15, 0.65)',
+      justifyContent: 'center',
+      padding: 20,
+    },
+    modalCard: {
+      backgroundColor: palette.white,
+      borderRadius: 20,
+      padding: 20,
+    },
+    modalTitle: { fontSize: 18, fontWeight: '700', color: palette.deepBrown, marginBottom: 14 },
+    label: { fontSize: 12, fontWeight: '700', color: palette.deepBrownMuted, marginTop: 10, marginBottom: 4 },
+    modalInput: {
+      minHeight: 44,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 12,
+      fontSize: 14,
+      color: palette.deepBrown,
+    },
+    modalActions: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      gap: 10,
+      marginTop: 18,
+    },
+    confirmModalBtn: {
+      marginTop: 10,
+      minHeight: 42,
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      paddingHorizontal: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });

@@ -16,6 +16,8 @@ export const hi = {
     contact: 'संपर्क',
     privacy: 'गोपनीयता नीति',
     languageLabel: 'English',
+    switchToDark: 'डार्क थीम चुनें',
+    switchToLight: 'लाइट थीम चुनें',
   },
   hero: {
     eyebrow: 'पटना • मेकअप आर्टिस्ट्री एवं कॉस्मेटोलॉजी',
@@ -266,6 +268,9 @@ export const hi = {
       title: 'स्टूडियो सेटिंग्स',
       businessProfile: 'व्यवसाय प्रोफ़ाइल और संपर्क',
       language: 'ऐप भाषा',
+      appearance: 'थीम और रूप',
+      lightMode: 'लाइट',
+      darkMode: 'डार्क',
       notifications: 'नोटिफिकेशन प्राथमिकताएँ',
       security: 'पासवर्ड और खाता',
       logout: 'लॉग आउट',

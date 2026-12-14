@@ -1,8 +1,8 @@
-import { BRAND_PALETTE, SERVICE_CATEGORY_LABELS } from '@beauty-canvas/shared-constants';
+import { SERVICE_CATEGORY_LABELS, type BrandPalette } from '@beauty-canvas/shared-constants';
 import type { ServiceCategory, ServiceItem } from '@beauty-canvas/shared-types';
 import { validatePortfolioFile, validateServiceInput } from '@beauty-canvas/validation';
 import * as ImagePicker from 'expo-image-picker';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Image,
@@ -18,12 +18,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppLanguage } from '../context/AppLanguageContext';
+import { useAppTheme } from '../context/AppThemeContext';
 import { fetchAllServices, saveServiceItem, uploadServiceImage } from '../lib/api';
 
 const CATEGORIES = Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategory[];
 
 export function ServicesScreen() {
   const { language, t } = useAppLanguage();
+  const { palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -210,7 +213,7 @@ export function ServicesScreen() {
               <Switch
                 value={svc.is_active}
                 onValueChange={() => handleToggleActive(svc)}
-                trackColor={{ true: BRAND_PALETTE.success, false: BRAND_PALETTE.borderSubtle }}
+                trackColor={{ true: palette.success, false: palette.borderSubtle }}
               />
             </View>
             <Text style={styles.desc} numberOfLines={2}>
@@ -243,7 +246,7 @@ export function ServicesScreen() {
                       <Text
                         style={[
                           styles.catChipText,
-                          category === cat && { color: BRAND_PALETTE.white },
+                          category === cat && { color: palette.white },
                         ]}
                       >
                         {SERVICE_CATEGORY_LABELS[cat].en}
@@ -254,16 +257,38 @@ export function ServicesScreen() {
               </ScrollView>
 
               <Text style={styles.label}>Service Name (English) *</Text>
-              <TextInput value={nameEn} onChangeText={setNameEn} style={styles.input} />
+              <TextInput
+                value={nameEn}
+                onChangeText={setNameEn}
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Service Name (Hindi) *</Text>
-              <TextInput value={nameHi} onChangeText={setNameHi} style={styles.input} />
+              <TextInput
+                value={nameHi}
+                onChangeText={setNameHi}
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Description (English) *</Text>
-              <TextInput value={descEn} onChangeText={setDescEn} multiline style={styles.input} />
+              <TextInput
+                value={descEn}
+                onChangeText={setDescEn}
+                multiline
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Description (Hindi) *</Text>
-              <TextInput value={descHi} onChangeText={setDescHi} multiline style={styles.input} />
+              <TextInput
+                value={descHi}
+                onChangeText={setDescHi}
+                multiline
+                placeholderTextColor={palette.softTaupe}
+                style={styles.input}
+              />
 
               <Text style={styles.label}>Starting Price in ₹ (leave blank for "Contact for pricing")</Text>
               <TextInput
@@ -271,6 +296,7 @@ export function ServicesScreen() {
                 onChangeText={setPriceStr}
                 keyboardType="numeric"
                 placeholder="Leave blank if quote-based"
+                placeholderTextColor={palette.softTaupe}
                 style={styles.input}
               />
 
@@ -281,6 +307,7 @@ export function ServicesScreen() {
                     value={durationStr}
                     onChangeText={setDurationStr}
                     keyboardType="number-pad"
+                    placeholderTextColor={palette.softTaupe}
                     style={styles.input}
                   />
                 </View>
@@ -290,6 +317,7 @@ export function ServicesScreen() {
                     value={orderStr}
                     onChangeText={setOrderStr}
                     keyboardType="number-pad"
+                    placeholderTextColor={palette.softTaupe}
                     style={styles.input}
                   />
                 </View>
@@ -312,7 +340,7 @@ export function ServicesScreen() {
                   <Text style={styles.editBtnText}>Cancel</Text>
                 </Pressable>
                 <Pressable disabled={saving} onPress={handleSave} style={styles.saveBtn}>
-                  <Text style={{ color: BRAND_PALETTE.white, fontWeight: '700' }}>
+                  <Text style={{ color: palette.white, fontWeight: '700' }}>
                     {saving ? 'Saving...' : 'Save Service'}
                   </Text>
                 </Pressable>
@@ -325,99 +353,101 @@ export function ServicesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BRAND_PALETTE.warmIvory },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: BRAND_PALETTE.white,
-    borderBottomWidth: 1,
-    borderBottomColor: BRAND_PALETTE.borderSubtle,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  heading: { fontSize: 17, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  addBtn: {
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-  },
-  addBtnText: { color: BRAND_PALETTE.white, fontSize: 12, fontWeight: '700' },
-  listContent: { padding: 16, paddingBottom: 36 },
-  card: {
-    marginBottom: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 14,
-  },
-  rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  catLabel: { fontSize: 11, fontWeight: '700', color: BRAND_PALETTE.softTaupe, textTransform: 'uppercase' },
-  svcName: { marginTop: 2, fontSize: 16, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  priceText: { marginTop: 2, fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.dustyRose },
-  desc: { marginTop: 8, fontSize: 12, color: BRAND_PALETTE.deepBrownMuted, lineHeight: 18 },
-  editBtn: {
-    marginTop: 12,
-    minHeight: 38,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  editBtnText: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  modalBackdrop: { flex: 1, backgroundColor: 'rgba(73,59,54,0.6)', padding: 16 },
-  modalScroll: { flexGrow: 1, justifyContent: 'center' },
-  modalCard: { backgroundColor: BRAND_PALETTE.white, borderRadius: 20, padding: 18 },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: BRAND_PALETTE.deepBrown, marginBottom: 8 },
-  label: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrownMuted, marginTop: 10, marginBottom: 4 },
-  input: {
-    minHeight: 42,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    fontSize: 14,
-  },
-  catChip: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  catChipActive: { backgroundColor: BRAND_PALETTE.deepBrown, borderColor: BRAND_PALETTE.deepBrown },
-  catChipText: { fontSize: 12, fontWeight: '600', color: BRAND_PALETTE.deepBrown },
-  imgPickBtn: {
-    marginTop: 12,
-    minHeight: 40,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
-  cancelBtn: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  saveBtn: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const createStyles = (palette: BrandPalette) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: palette.warmIvory },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: palette.white,
+      borderBottomWidth: 1,
+      borderBottomColor: palette.borderSubtle,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    heading: { fontSize: 17, fontWeight: '700', color: palette.deepBrown },
+    addBtn: {
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      paddingHorizontal: 16,
+      paddingVertical: 9,
+    },
+    addBtnText: { color: palette.white, fontSize: 12, fontWeight: '700' },
+    listContent: { padding: 16, paddingBottom: 36 },
+    card: {
+      marginBottom: 12,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 14,
+    },
+    rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    catLabel: { fontSize: 11, fontWeight: '700', color: palette.softTaupe, textTransform: 'uppercase' },
+    svcName: { marginTop: 2, fontSize: 16, fontWeight: '700', color: palette.deepBrown },
+    priceText: { marginTop: 2, fontSize: 13, fontWeight: '700', color: palette.dustyRose },
+    desc: { marginTop: 8, fontSize: 12, color: palette.deepBrownMuted, lineHeight: 18 },
+    editBtn: {
+      marginTop: 12,
+      minHeight: 38,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    editBtnText: { fontSize: 12, fontWeight: '700', color: palette.deepBrown },
+    modalBackdrop: { flex: 1, backgroundColor: 'rgba(22,17,15,0.68)', padding: 16 },
+    modalScroll: { flexGrow: 1, justifyContent: 'center' },
+    modalCard: { backgroundColor: palette.white, borderRadius: 20, padding: 18 },
+    modalTitle: { fontSize: 18, fontWeight: '700', color: palette.deepBrown, marginBottom: 8 },
+    label: { fontSize: 12, fontWeight: '700', color: palette.deepBrownMuted, marginTop: 10, marginBottom: 4 },
+    input: {
+      minHeight: 42,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      fontSize: 14,
+      color: palette.deepBrown,
+    },
+    catChip: {
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    catChipActive: { backgroundColor: palette.deepBrown, borderColor: palette.deepBrown },
+    catChipText: { fontSize: 12, fontWeight: '600', color: palette.deepBrown },
+    imgPickBtn: {
+      marginTop: 12,
+      minHeight: 40,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    modalActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
+    cancelBtn: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    saveBtn: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });

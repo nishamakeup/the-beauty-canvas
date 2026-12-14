@@ -79,7 +79,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F7F3EE] text-[#493B36]">
+    <div className="min-h-screen overflow-x-hidden bg-[var(--tbc-bg)] text-[var(--tbc-ink)]">
       <Header />
       <main>
         <HeroSection />

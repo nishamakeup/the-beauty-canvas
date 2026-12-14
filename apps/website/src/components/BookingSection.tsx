@@ -215,22 +215,22 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
       : [...DEFAULT_TIME_SLOTS];
 
   return (
-    <section id="book" className="border-b border-[#DFD2C4] bg-[#F7F3EE] py-16 sm:py-20 lg:py-24">
+    <section id="book" className="border-b border-[var(--tbc-border)] bg-[var(--tbc-bg)] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-10">
         <div className="text-center">
-          <p className="text-xs font-semibold tracking-[0.22em] text-[#C99C98] uppercase">
+          <p className="text-xs font-semibold tracking-[0.22em] text-[var(--tbc-rose)] uppercase">
             {t.booking.eyebrow}
           </p>
-          <h2 className="font-editorial mt-2 text-3xl font-medium text-[#493B36] sm:text-4xl lg:text-5xl">
+          <h2 className="font-editorial mt-2 text-3xl font-medium text-[var(--tbc-ink)] sm:text-4xl lg:text-5xl">
             {t.booking.heading}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#6E5B54]">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[var(--tbc-ink-muted)]">
             {t.booking.subtitle}
           </p>
         </div>
 
         {!isSupabaseConfigured && (
-          <div className="mt-6 rounded-xl border border-[#C99C98]/60 bg-[#FCF9F6] px-4 py-3 text-center text-xs text-[#6E5B54]">
+          <div className="mt-6 rounded-xl border border-[var(--tbc-rose)] bg-[var(--tbc-surface-alt)] px-4 py-3 text-center text-xs text-[var(--tbc-ink-muted)]">
             {language === 'hi'
               ? 'प्रीव्यू मोड: Supabase प्रोजेक्ट क्रेडेंशियल जुड़ने के बाद बुकिंग अनुरोध सीधे डेटाबेस में सेव होंगे।'
               : 'Preview mode: Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to enable live booking submissions.'}
@@ -240,29 +240,29 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
         {submissionResult ? (
           <div
             role="status"
-            className="mt-10 rounded-2xl border border-[#DFD2C4] bg-[#FFFFFF] p-6 shadow-sm sm:p-10"
+            className="mt-10 rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface)] p-6 shadow-sm sm:p-10"
           >
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF4EF] text-[#3F6245]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--tbc-success-bg)] text-[var(--tbc-success-text)]">
                 <CheckCircle2 className="h-7 w-7" />
               </div>
-              <h3 className="font-editorial mt-4 text-3xl font-medium text-[#493B36]">
+              <h3 className="font-editorial mt-4 text-3xl font-medium text-[var(--tbc-ink)]">
                 {t.booking.success.title}
               </h3>
-              <p className="mt-3 max-w-xl text-base leading-relaxed text-[#493B36]">
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-[var(--tbc-ink)]">
                 {t.booking.success.notice}
               </p>
 
-              <div className="mt-6 w-full max-w-md rounded-xl border border-[#E8D9C8] bg-[#F7F3EE] p-5 text-left">
-                <p className="text-xs font-semibold tracking-wider text-[#6E5B54] uppercase">
+              <div className="mt-6 w-full max-w-md rounded-xl border border-[var(--tbc-champagne)] bg-[var(--tbc-bg)] p-5 text-left">
+                <p className="text-xs font-semibold tracking-wider text-[var(--tbc-ink-muted)] uppercase">
                   {t.booking.success.referenceLabel}
                 </p>
-                <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[#493B36]">
+                <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[var(--tbc-ink)]">
                   {submissionResult.enquiry_code}
                 </p>
-                <div className="mt-4 border-t border-[#DFD2C4] pt-3 text-xs text-[#6E5B54]">
+                <div className="mt-4 border-t border-[var(--tbc-border)] pt-3 text-xs text-[var(--tbc-ink-muted)]">
                   <p>
-                    <strong className="text-[#493B36]">{t.booking.success.summaryStatus}:</strong>{' '}
+                    <strong className="text-[var(--tbc-ink)]">{t.booking.success.summaryStatus}:</strong>{' '}
                     {t.booking.success.statusValue}
                   </p>
                 </div>
@@ -271,16 +271,16 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
               <button
                 type="button"
                 onClick={() => setSubmissionResult(null)}
-                className="mt-8 min-h-[44px] rounded-full border border-[#493B36] px-6 py-2.5 text-sm font-semibold text-[#493B36] transition-colors hover:bg-[#493B36] hover:text-[#FFFFFF]"
+                className="mt-8 min-h-[44px] rounded-full border border-[var(--tbc-ink)] px-6 py-2.5 text-sm font-semibold text-[var(--tbc-ink)] transition-colors hover:bg-[var(--tbc-btn-bg)] hover:text-[var(--tbc-btn-text)]"
               >
                 {t.booking.buttons.bookAnother}
               </button>
             </div>
           </div>
         ) : (
-          <div className="mt-10 rounded-2xl border border-[#DFD2C4] bg-[#FFFFFF] p-6 shadow-sm sm:p-8 lg:p-10">
+          <div className="mt-10 rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface)] p-6 shadow-sm sm:p-8 lg:p-10">
             {/* Step Indicator */}
-            <div className="mb-8 grid grid-cols-3 gap-2 border-b border-[#E8D9C8] pb-6">
+            <div className="mb-8 grid grid-cols-3 gap-2 border-b border-[var(--tbc-champagne)] pb-6">
               {[
                 { num: 1, label: t.booking.steps.step1 },
                 { num: 2, label: t.booking.steps.step2 },
@@ -290,17 +290,17 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   key={s.num}
                   className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-semibold sm:text-sm ${
                     step === s.num
-                      ? 'bg-[#E8D9C8]/70 text-[#493B36]'
+                      ? 'bg-[var(--tbc-champagne)] text-[var(--tbc-ink)]'
                       : step > s.num
-                        ? 'text-[#4B6B50]'
-                        : 'text-[#A9978A]'
+                        ? 'text-[var(--tbc-success-text)]'
+                        : 'text-[var(--tbc-taupe)]'
                   }`}
                 >
                   <span
                     className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${
                       step >= s.num
-                        ? 'bg-[#493B36] text-[#FFFFFF]'
-                        : 'border border-[#DFD2C4] text-[#A9978A]'
+                        ? 'bg-[var(--tbc-btn-bg)] text-[var(--tbc-btn-text)]'
+                        : 'border border-[var(--tbc-border)] text-[var(--tbc-taupe)]'
                     }`}
                   >
                     {s.num}
@@ -331,7 +331,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   <div>
                     <label
                       htmlFor="service_id"
-                      className="block text-sm font-semibold text-[#493B36]"
+                      className="block text-sm font-semibold text-[var(--tbc-ink)]"
                     >
                       {t.booking.fields.serviceRequested} *
                     </label>
@@ -342,7 +342,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                         setForm((p) => ({ ...p, service_id: e.target.value }));
                         setFieldErrors((p) => ({ ...p, service_id: '' }));
                       }}
-                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                     >
                       <option value="">{t.booking.fields.selectService}</option>
                       {services.map((svc) => (
@@ -355,16 +355,16 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                       ))}
                     </select>
                     {fieldErrors.service_id && (
-                      <p className="mt-1.5 text-xs text-[#9E4747]">{fieldErrors.service_id}</p>
+                      <p className="mt-1.5 text-xs text-[var(--tbc-error-text)]">{fieldErrors.service_id}</p>
                     )}
                   </div>
 
                   <div>
                     <label
                       htmlFor="preferred_date"
-                      className="flex items-center gap-2 text-sm font-semibold text-[#493B36]"
+                      className="flex items-center gap-2 text-sm font-semibold text-[var(--tbc-ink)]"
                     >
-                      <Calendar className="h-4 w-4 text-[#A9978A]" />
+                      <Calendar className="h-4 w-4 text-[var(--tbc-taupe)]" />
                       <span>{t.booking.fields.preferredDate} *</span>
                     </label>
                     <input
@@ -376,31 +376,31 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                         setForm((p) => ({ ...p, preferred_date: e.target.value }));
                         setFieldErrors((p) => ({ ...p, preferred_date: '' }));
                       }}
-                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                     />
                     {fieldErrors.preferred_date && (
-                      <p className="mt-1.5 text-xs text-[#9E4747]">{fieldErrors.preferred_date}</p>
+                      <p className="mt-1.5 text-xs text-[var(--tbc-error-text)]">{fieldErrors.preferred_date}</p>
                     )}
                   </div>
 
                   {form.preferred_date && (
-                    <div className="rounded-xl border border-[#E8D9C8] bg-[#FCF9F6] p-4">
-                      <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[#6E5B54] uppercase">
+                    <div className="rounded-xl border border-[var(--tbc-champagne)] bg-[var(--tbc-surface-alt)] p-4">
+                      <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-[var(--tbc-ink-muted)] uppercase">
                         <Clock className="h-3.5 w-3.5" />
                         <span>{t.booking.availability.title}</span>
                       </p>
 
                       {availabilityLoading ? (
-                        <p className="mt-2 text-xs text-[#6E5B54]">
+                        <p className="mt-2 text-xs text-[var(--tbc-ink-muted)]">
                           {t.booking.availability.loading}
                         </p>
                       ) : availability?.is_full_day_blocked ? (
-                        <p className="mt-2 text-sm font-medium text-[#9E4747]">
+                        <p className="mt-2 text-sm font-medium text-[var(--tbc-error-text)]">
                           {t.booking.availability.dayBlocked}
                         </p>
                       ) : (
                         <>
-                          <p className="mt-2 text-xs text-[#6E5B54]">
+                          <p className="mt-2 text-xs text-[var(--tbc-ink-muted)]">
                             {availability && availability.available_slots.length > 0
                               ? t.booking.availability.openSlotsHint
                               : t.booking.availability.noPresetSlots}
@@ -420,10 +420,10 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                                   }}
                                   className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                                     blocked
-                                      ? 'cursor-not-allowed border border-[#DFD2C4] bg-[#F7F3EE] text-[#A9978A] line-through'
+                                      ? 'cursor-not-allowed border border-[var(--tbc-border)] bg-[var(--tbc-bg)] text-[var(--tbc-taupe)] line-through'
                                       : selected
-                                        ? 'bg-[#493B36] text-[#FFFFFF]'
-                                        : 'border border-[#DFD2C4] bg-[#FFFFFF] text-[#493B36] hover:border-[#493B36]'
+                                        ? 'bg-[var(--tbc-btn-bg)] text-[var(--tbc-btn-text)]'
+                                        : 'border border-[var(--tbc-border)] bg-[var(--tbc-surface)] text-[var(--tbc-ink)] hover:border-[var(--tbc-ink)]'
                                   }`}
                                 >
                                   {slot}
@@ -439,7 +439,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   <div>
                     <label
                       htmlFor="preferred_time"
-                      className="block text-sm font-semibold text-[#493B36]"
+                      className="block text-sm font-semibold text-[var(--tbc-ink)]"
                     >
                       {t.booking.fields.preferredTime} *
                     </label>
@@ -451,10 +451,10 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                         setForm((p) => ({ ...p, preferred_time: e.target.value }));
                         setFieldErrors((p) => ({ ...p, preferred_time: '' }));
                       }}
-                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                     />
                     {fieldErrors.preferred_time && (
-                      <p className="mt-1.5 text-xs text-[#9E4747]">{fieldErrors.preferred_time}</p>
+                      <p className="mt-1.5 text-xs text-[var(--tbc-error-text)]">{fieldErrors.preferred_time}</p>
                     )}
                   </div>
                 </div>
@@ -466,7 +466,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   <div>
                     <label
                       htmlFor="event_date"
-                      className="block text-sm font-semibold text-[#493B36]"
+                      className="block text-sm font-semibold text-[var(--tbc-ink)]"
                     >
                       {t.booking.fields.eventDate}
                     </label>
@@ -476,14 +476,14 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                       min={todayIso}
                       value={form.event_date}
                       onChange={(e) => setForm((p) => ({ ...p, event_date: e.target.value }))}
-                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="event_location"
-                      className="block text-sm font-semibold text-[#493B36]"
+                      className="block text-sm font-semibold text-[var(--tbc-ink)]"
                     >
                       {t.booking.fields.eventLocation} *
                     </label>
@@ -496,15 +496,15 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                         setForm((p) => ({ ...p, event_location: e.target.value }));
                         setFieldErrors((p) => ({ ...p, event_location: '' }));
                       }}
-                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                     />
                     {fieldErrors.event_location && (
-                      <p className="mt-1.5 text-xs text-[#9E4747]">{fieldErrors.event_location}</p>
+                      <p className="mt-1.5 text-xs text-[var(--tbc-error-text)]">{fieldErrors.event_location}</p>
                     )}
                   </div>
 
                   <div>
-                    <span className="block text-sm font-semibold text-[#493B36]">
+                    <span className="block text-sm font-semibold text-[var(--tbc-ink)]">
                       {t.booking.fields.preferredCommunication} *
                     </span>
                     <div className="mt-2 grid grid-cols-3 gap-2.5">
@@ -517,8 +517,8 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                           }
                           className={`min-h-[44px] rounded-xl border px-3 text-xs font-semibold transition-colors sm:text-sm ${
                             form.preferred_communication === method
-                              ? 'border-[#493B36] bg-[#493B36] text-[#FFFFFF]'
-                              : 'border-[#DFD2C4] bg-[#FCF9F6] text-[#493B36] hover:border-[#493B36]'
+                              ? 'border-[var(--tbc-btn-bg)] bg-[var(--tbc-btn-bg)] text-[var(--tbc-btn-text)]'
+                              : 'border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] text-[var(--tbc-ink)] hover:border-[var(--tbc-ink)]'
                           }`}
                         >
                           {t.booking.communicationMethods[method]}
@@ -530,7 +530,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   <div>
                     <label
                       htmlFor="additional_requirements"
-                      className="block text-sm font-semibold text-[#493B36]"
+                      className="block text-sm font-semibold text-[var(--tbc-ink)]"
                     >
                       {t.booking.fields.additionalRequirements}
                     </label>
@@ -542,7 +542,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                       onChange={(e) =>
                         setForm((p) => ({ ...p, additional_requirements: e.target.value }))
                       }
-                      className="mt-2 w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] p-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                      className="mt-2 w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] p-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -552,8 +552,8 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
               {step === 3 && (
                 <div className="space-y-6">
                   {selectedService && (
-                    <div className="rounded-xl border border-[#E8D9C8] bg-[#F7F3EE] p-4 text-xs text-[#6E5B54]">
-                      <span className="font-semibold text-[#493B36]">
+                    <div className="rounded-xl border border-[var(--tbc-champagne)] bg-[var(--tbc-bg)] p-4 text-xs text-[var(--tbc-ink-muted)]">
+                      <span className="font-semibold text-[var(--tbc-ink)]">
                         {language === 'hi' ? selectedService.name_hi : selectedService.name_en}
                       </span>{' '}
                       • {form.preferred_date} • {form.preferred_time} • {form.event_location}
@@ -563,7 +563,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   <div>
                     <label
                       htmlFor="customer_name"
-                      className="block text-sm font-semibold text-[#493B36]"
+                      className="block text-sm font-semibold text-[var(--tbc-ink)]"
                     >
                       {t.booking.fields.customerName} *
                     </label>
@@ -576,16 +576,16 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                         setForm((p) => ({ ...p, customer_name: e.target.value }));
                         setFieldErrors((p) => ({ ...p, customer_name: '' }));
                       }}
-                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                      className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                     />
                     {fieldErrors.customer_name && (
-                      <p className="mt-1.5 text-xs text-[#9E4747]">{fieldErrors.customer_name}</p>
+                      <p className="mt-1.5 text-xs text-[var(--tbc-error-text)]">{fieldErrors.customer_name}</p>
                     )}
                   </div>
 
                   <div className="grid gap-6 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-semibold text-[#493B36]">
+                      <label htmlFor="phone" className="block text-sm font-semibold text-[var(--tbc-ink)]">
                         {t.booking.fields.phone} *
                       </label>
                       <input
@@ -597,15 +597,15 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                           setForm((p) => ({ ...p, phone: e.target.value }));
                           setFieldErrors((p) => ({ ...p, phone: '' }));
                         }}
-                        className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                        className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                       />
                       {fieldErrors.phone && (
-                        <p className="mt-1.5 text-xs text-[#9E4747]">{fieldErrors.phone}</p>
+                        <p className="mt-1.5 text-xs text-[var(--tbc-error-text)]">{fieldErrors.phone}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="email" className="block text-sm font-semibold text-[#493B36]">
+                      <label htmlFor="email" className="block text-sm font-semibold text-[var(--tbc-ink)]">
                         {t.booking.fields.email}
                       </label>
                       <input
@@ -617,15 +617,15 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                           setForm((p) => ({ ...p, email: e.target.value }));
                           setFieldErrors((p) => ({ ...p, email: '' }));
                         }}
-                        className="mt-2 min-h-[46px] w-full rounded-xl border border-[#DFD2C4] bg-[#FCF9F6] px-4 text-sm text-[#493B36] focus:border-[#493B36] focus:outline-none"
+                        className="mt-2 min-h-[46px] w-full rounded-xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] px-4 text-sm text-[var(--tbc-ink)] focus:border-[var(--tbc-ink)] focus:outline-none"
                       />
                       {fieldErrors.email && (
-                        <p className="mt-1.5 text-xs text-[#9E4747]">{fieldErrors.email}</p>
+                        <p className="mt-1.5 text-xs text-[var(--tbc-error-text)]">{fieldErrors.email}</p>
                       )}
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#E8D9C8] bg-[#FCF9F6] p-4">
+                  <div className="rounded-xl border border-[var(--tbc-champagne)] bg-[var(--tbc-surface-alt)] p-4">
                     <label className="flex cursor-pointer items-start gap-3">
                       <input
                         type="checkbox"
@@ -634,14 +634,14 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                           setForm((p) => ({ ...p, consent_to_contact: e.target.checked }));
                           setFieldErrors((p) => ({ ...p, consent_to_contact: '' }));
                         }}
-                        className="mt-1 h-4 w-4 rounded border-[#A9978A] accent-[#493B36]"
+                        className="mt-1 h-4 w-4 rounded border-[var(--tbc-taupe)] accent-[#493B36] dark:accent-[#E8D9C8]"
                       />
-                      <span className="text-xs leading-relaxed text-[#493B36] sm:text-sm">
+                      <span className="text-xs leading-relaxed text-[var(--tbc-ink)] sm:text-sm">
                         {t.booking.fields.consentLabel}
                       </span>
                     </label>
                     {fieldErrors.consent_to_contact && (
-                      <p className="mt-2 text-xs text-[#9E4747]">
+                      <p className="mt-2 text-xs text-[var(--tbc-error-text)]">
                         {fieldErrors.consent_to_contact}
                       </p>
                     )}
@@ -652,20 +652,20 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
               {submitError && (
                 <div
                   role="alert"
-                  className="mt-6 rounded-xl border border-[#9E4747]/30 bg-[#FAEEEE] px-4 py-3 text-sm text-[#9E4747]"
+                  className="mt-6 rounded-xl border border-[var(--tbc-error-text)]/30 bg-[var(--tbc-error-bg)] px-4 py-3 text-sm text-[var(--tbc-error-text)]"
                 >
                   {submitError}
                 </div>
               )}
 
-              <p className="mt-6 text-xs leading-relaxed text-[#6E5B54]">{t.booking.disclaimer}</p>
+              <p className="mt-6 text-xs leading-relaxed text-[var(--tbc-ink-muted)]">{t.booking.disclaimer}</p>
 
-              <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#E8D9C8] pt-6">
+              <div className="mt-6 flex items-center justify-between gap-4 border-t border-[var(--tbc-champagne)] pt-6">
                 {step > 1 ? (
                   <button
                     type="button"
                     onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-                    className="min-h-[46px] rounded-full border border-[#DFD2C4] px-6 py-2.5 text-sm font-semibold text-[#493B36] hover:border-[#493B36]"
+                    className="min-h-[46px] rounded-full border border-[var(--tbc-border)] px-6 py-2.5 text-sm font-semibold text-[var(--tbc-ink)] hover:border-[var(--tbc-ink)]"
                   >
                     {t.booking.buttons.back}
                   </button>
@@ -677,7 +677,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="min-h-[46px] rounded-full bg-[#493B36] px-8 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3A2E2A]"
+                    className="min-h-[46px] rounded-full bg-[var(--tbc-btn-bg)] px-8 py-2.5 text-sm font-semibold text-[var(--tbc-btn-text)] transition-colors hover:bg-[var(--tbc-btn-hover)]"
                   >
                     {t.booking.buttons.next}
                   </button>
@@ -685,7 +685,7 @@ export function BookingSection({ services, preselectedServiceId }: BookingSectio
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="min-h-[46px] rounded-full bg-[#493B36] px-8 py-2.5 text-sm font-semibold text-[#FFFFFF] transition-colors hover:bg-[#3A2E2A] disabled:opacity-60"
+                    className="min-h-[46px] rounded-full bg-[var(--tbc-btn-bg)] px-8 py-2.5 text-sm font-semibold text-[var(--tbc-btn-text)] transition-colors hover:bg-[var(--tbc-btn-hover)] disabled:opacity-60"
                   >
                     {submitting ? t.booking.buttons.submitting : t.booking.buttons.submit}
                   </button>

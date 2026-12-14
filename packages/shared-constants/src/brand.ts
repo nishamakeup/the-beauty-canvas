@@ -19,6 +19,29 @@ export const BRAND_PALETTE = {
   infoBg: '#EFF3F7',
 } as const;
 
+export type BrandPalette = { [K in keyof typeof BRAND_PALETTE]: string };
+export type ThemeMode = 'light' | 'dark';
+
+export const BRAND_DARK_PALETTE: BrandPalette = {
+  warmIvory: '#16110F',
+  champagneBeige: '#362B26',
+  dustyRose: '#D6ABA7',
+  softTaupe: '#B09E91',
+  deepBrown: '#F4ECE4',
+  white: '#211A17',
+  deepBrownMuted: '#C8B8AB',
+  ivorySurface: '#2A211D',
+  borderSubtle: '#3E312B',
+  success: '#7BC486',
+  successBg: '#1C2B1F',
+  warning: '#E5B567',
+  warningBg: '#2D2417',
+  error: '#E88D8D',
+  errorBg: '#2E1B1B',
+  info: '#90B4D4',
+  infoBg: '#1D252E',
+};
+
 export const BRAND_IDENTITY = {
   name: 'THE BEAUTY CANVAS',
   subline: 'by Nisha Sharma',

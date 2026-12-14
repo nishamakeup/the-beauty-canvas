@@ -50,18 +50,18 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
   return (
     <section
       id="portfolio"
-      className="border-b border-[#DFD2C4] bg-[#FFFFFF] py-16 sm:py-20 lg:py-24"
+      className="border-b border-[var(--tbc-border)] bg-[var(--tbc-surface)] py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.22em] text-[#C99C98] uppercase">
+            <p className="text-xs font-semibold tracking-[0.22em] text-[var(--tbc-rose)] uppercase">
               {t.portfolio.eyebrow}
             </p>
-            <h2 className="font-editorial mt-2 text-3xl font-medium text-[#493B36] sm:text-4xl lg:text-5xl">
+            <h2 className="font-editorial mt-2 text-3xl font-medium text-[var(--tbc-ink)] sm:text-4xl lg:text-5xl">
               {t.portfolio.heading}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#6E5B54]">
+            <p className="mt-4 text-base leading-relaxed text-[var(--tbc-ink-muted)]">
               {t.portfolio.subtitle}
             </p>
           </div>
@@ -76,8 +76,8 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                 }}
                 className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                   selectedCategory === 'ALL'
-                    ? 'bg-[#493B36] text-[#FFFFFF]'
-                    : 'border border-[#DFD2C4] bg-[#F7F3EE] text-[#493B36] hover:bg-[#E8D9C8]'
+                    ? 'bg-[var(--tbc-btn-bg)] text-[var(--tbc-btn-text)]'
+                    : 'border border-[var(--tbc-border)] bg-[var(--tbc-bg)] text-[var(--tbc-ink)] hover:bg-[var(--tbc-champagne)]'
                 }`}
               >
                 {t.portfolio.allCategories}
@@ -92,8 +92,8 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                   }}
                   className={`min-h-[40px] rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                     selectedCategory === cat
-                      ? 'bg-[#493B36] text-[#FFFFFF]'
-                      : 'border border-[#DFD2C4] bg-[#F7F3EE] text-[#493B36] hover:bg-[#E8D9C8]'
+                      ? 'bg-[var(--tbc-btn-bg)] text-[var(--tbc-btn-text)]'
+                      : 'border border-[var(--tbc-border)] bg-[var(--tbc-bg)] text-[var(--tbc-ink)] hover:bg-[var(--tbc-champagne)]'
                   }`}
                 >
                   {SERVICE_CATEGORY_LABELS[cat]?.[language] ?? cat}
@@ -108,24 +108,24 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="aspect-[4/5] animate-pulse rounded-2xl border border-[#DFD2C4] bg-[#F7F3EE]"
+                className="aspect-[4/5] animate-pulse rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-bg)]"
               />
             ))}
           </div>
         )}
 
         {!loading && error && (
-          <div className="mt-10 rounded-2xl border border-[#DFD2C4] bg-[#F7F3EE] p-6 text-sm text-[#9E4747]">
+          <div className="mt-10 rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-bg)] p-6 text-sm text-[var(--tbc-error-text)]">
             {t.portfolio.error}
           </div>
         )}
 
         {!loading && !error && filteredItems.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-dashed border-[#A9978A] bg-[#F7F3EE] px-6 py-14 text-center">
-            <h3 className="font-editorial text-2xl font-medium text-[#493B36]">
+          <div className="mt-10 rounded-2xl border border-dashed border-[var(--tbc-taupe)] bg-[var(--tbc-bg)] px-6 py-14 text-center">
+            <h3 className="font-editorial text-2xl font-medium text-[var(--tbc-ink)]">
               {t.portfolio.emptyTitle}
             </h3>
-            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#6E5B54]">
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--tbc-ink-muted)]">
               {t.portfolio.emptyBody}
             </p>
           </div>
@@ -143,9 +143,9 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                   key={item.id}
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  className="group overflow-hidden rounded-2xl border border-[#DFD2C4] bg-[#FCF9F6] text-left transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C99C98]"
+                  className="group overflow-hidden rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface-alt)] text-left transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tbc-rose)]"
                 >
-                  <div className="aspect-[4/5] w-full overflow-hidden bg-[#E8D9C8]">
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-[var(--tbc-champagne)]">
                     <img
                       src={imgSrc}
                       alt={title}
@@ -154,14 +154,14 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                     />
                   </div>
                   <div className="p-4">
-                    <p className="text-[11px] font-semibold tracking-[0.16em] text-[#A9978A] uppercase">
+                    <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--tbc-taupe)] uppercase">
                       {SERVICE_CATEGORY_LABELS[item.category]?.[language] ?? item.category}
                     </p>
-                    <h3 className="font-editorial mt-1 text-xl font-medium text-[#493B36]">
+                    <h3 className="font-editorial mt-1 text-xl font-medium text-[var(--tbc-ink)]">
                       {title}
                     </h3>
                     {caption && (
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6E5B54]">
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--tbc-ink-muted)]">
                         {caption}
                       </p>
                     )}
@@ -179,23 +179,23 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
           role="dialog"
           aria-modal="true"
           aria-label={language === 'hi' ? activeItem.title_hi : activeItem.title_en}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#493B36]/90 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#16110F]/88 p-4 backdrop-blur-sm"
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-[#FFFFFF] shadow-2xl"
+            className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-[var(--tbc-border)] bg-[var(--tbc-surface)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setLightboxIndex(null)}
               aria-label={t.portfolio.closeLightbox}
-              className="absolute top-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF]/90 text-[#493B36] shadow hover:bg-[#FFFFFF]"
+              className="absolute top-3 right-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--tbc-surface)]/95 text-[var(--tbc-ink)] shadow hover:bg-[var(--tbc-surface)]"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <div className="relative flex max-h-[70vh] items-center justify-center bg-[#F7F3EE]">
+            <div className="relative flex max-h-[70vh] items-center justify-center bg-[var(--tbc-bg)]">
               <img
                 src={activeItem.public_url || activeItem.thumbnail_url || ''}
                 alt={language === 'hi' ? activeItem.title_hi : activeItem.title_en}
@@ -212,7 +212,7 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                         (lightboxIndex - 1 + filteredItems.length) % filteredItems.length
                       )
                     }
-                    className="absolute left-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF]/90 text-[#493B36] shadow hover:bg-[#FFFFFF]"
+                    className="absolute left-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--tbc-surface)]/95 text-[var(--tbc-ink)] shadow hover:bg-[var(--tbc-surface)]"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -222,7 +222,7 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                     onClick={() =>
                       setLightboxIndex((lightboxIndex + 1) % filteredItems.length)
                     }
-                    className="absolute right-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF]/90 text-[#493B36] shadow hover:bg-[#FFFFFF]"
+                    className="absolute right-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--tbc-surface)]/95 text-[var(--tbc-ink)] shadow hover:bg-[var(--tbc-surface)]"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -231,14 +231,14 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
             </div>
 
             <div className="p-5 sm:p-6">
-              <p className="text-xs font-semibold tracking-[0.16em] text-[#A9978A] uppercase">
+              <p className="text-xs font-semibold tracking-[0.16em] text-[var(--tbc-taupe)] uppercase">
                 {SERVICE_CATEGORY_LABELS[activeItem.category]?.[language] ?? activeItem.category}
               </p>
-              <h3 className="font-editorial mt-1 text-2xl font-medium text-[#493B36]">
+              <h3 className="font-editorial mt-1 text-2xl font-medium text-[var(--tbc-ink)]">
                 {language === 'hi' ? activeItem.title_hi : activeItem.title_en}
               </h3>
               {(language === 'hi' ? activeItem.caption_hi : activeItem.caption_en) && (
-                <p className="mt-2 text-sm text-[#6E5B54]">
+                <p className="mt-2 text-sm text-[var(--tbc-ink-muted)]">
                   {language === 'hi' ? activeItem.caption_hi : activeItem.caption_en}
                 </p>
               )}

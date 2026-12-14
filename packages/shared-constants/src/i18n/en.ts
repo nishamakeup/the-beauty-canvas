@@ -14,6 +14,8 @@ export const en = {
     contact: 'Contact',
     privacy: 'Privacy Policy',
     languageLabel: 'हिंदी',
+    switchToDark: 'Switch to dark theme',
+    switchToLight: 'Switch to light theme',
   },
   hero: {
     eyebrow: 'Patna • Makeup Artistry & Cosmetology',
@@ -264,6 +266,9 @@ export const en = {
       title: 'Studio Settings',
       businessProfile: 'Business Profile & Contact',
       language: 'App Language',
+      appearance: 'Appearance',
+      lightMode: 'Light',
+      darkMode: 'Dark',
       notifications: 'Notification Preferences',
       security: 'Password & Account',
       logout: 'Sign Out',

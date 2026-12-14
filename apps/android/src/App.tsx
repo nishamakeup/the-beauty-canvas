@@ -1,8 +1,9 @@
-import { BRAND_PALETTE } from '@beauty-canvas/shared-constants';
+import type { BrandPalette } from '@beauty-canvas/shared-constants';
 import type { Enquiry } from '@beauty-canvas/shared-types';
 import { Ionicons } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
+  DarkTheme,
   DefaultTheme,
   NavigationContainer,
   useNavigation,
@@ -12,10 +13,11 @@ import {
   type NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppLanguageProvider, useAppLanguage } from './context/AppLanguageContext';
+import { AppThemeProvider, useAppTheme } from './context/AppThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AvailabilityScreen } from './screens/AvailabilityScreen';
 import { CalendarScreen } from './screens/CalendarScreen';
@@ -36,17 +38,21 @@ type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator();
 
-const APP_NAV_THEME = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: BRAND_PALETTE.warmIvory,
-    card: BRAND_PALETTE.warmIvory,
-    text: BRAND_PALETTE.deepBrown,
-    border: BRAND_PALETTE.borderSubtle,
-    primary: BRAND_PALETTE.deepBrown,
-  },
-};
+function buildNavTheme(palette: BrandPalette, isDark: boolean) {
+  const base = isDark ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    dark: isDark,
+    colors: {
+      ...base.colors,
+      background: palette.warmIvory,
+      card: palette.warmIvory,
+      text: palette.deepBrown,
+      border: palette.borderSubtle,
+      primary: palette.deepBrown,
+    },
+  };
+}
 
 class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },
@@ -83,40 +89,41 @@ class AppErrorBoundary extends React.Component<
 }
 
 const errorStyles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BRAND_PALETTE.warmIvory, padding: 24 },
+  container: { flex: 1, backgroundColor: '#F7F3EE', padding: 24 },
   scroll: { flexGrow: 1, justifyContent: 'center' },
-  title: { fontSize: 20, fontWeight: '700', color: BRAND_PALETTE.deepBrown, marginBottom: 10 },
-  msg: { fontSize: 13, color: BRAND_PALETTE.error, marginBottom: 20 },
+  title: { fontSize: 20, fontWeight: '700', color: '#493B36', marginBottom: 10 },
+  msg: { fontSize: 13, color: '#9E4747', marginBottom: 20 },
   btn: {
     minHeight: 46,
     borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
+    backgroundColor: '#493B36',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnText: { color: BRAND_PALETTE.white, fontWeight: '700' },
+  btnText: { color: '#FFFFFF', fontWeight: '700' },
 });
 
 function MainTabs() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t } = useAppLanguage();
+  const { palette } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [enquiryFilter, setEnquiryFilter] = useState<string | undefined>(undefined);
 
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
-        headerStyle: { backgroundColor: BRAND_PALETTE.warmIvory },
-        headerTintColor: BRAND_PALETTE.deepBrown,
+        headerStyle: { backgroundColor: palette.warmIvory },
+        headerTintColor: palette.deepBrown,
         tabBarStyle: {
-          backgroundColor: BRAND_PALETTE.white,
-          borderTopColor: BRAND_PALETTE.borderSubtle,
+          backgroundColor: palette.white,
+          borderTopColor: palette.borderSubtle,
           height: 58 + insets.bottom,
           paddingBottom: Math.max(insets.bottom, 8),
           paddingTop: 6,
         },
-        tabBarActiveTintColor: BRAND_PALETTE.deepBrown,
-        tabBarInactiveTintColor: BRAND_PALETTE.softTaupe,
+        tabBarActiveTintColor: palette.deepBrown,
+        tabBarInactiveTintColor: palette.softTaupe,
         tabBarIcon: ({ color, size }) => {
           const icons: Record<string, keyof typeof Ionicons.glyphMap> = {
             Dashboard: 'grid-outline',
@@ -191,6 +198,8 @@ function MainTabs() {
 function MainNavigator() {
   const { session, loading } = useAuth();
   const { t } = useAppLanguage();
+  const { palette, isDark } = useAppTheme();
+  const navTheme = useMemo(() => buildNavTheme(palette, isDark), [palette, isDark]);
 
   if (loading) {
     return (
@@ -199,10 +208,10 @@ function MainNavigator() {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: BRAND_PALETTE.warmIvory,
+          backgroundColor: palette.warmIvory,
         }}
       >
-        <ActivityIndicator size="large" color={BRAND_PALETTE.deepBrown} />
+        <ActivityIndicator size="large" color={palette.deepBrown} />
       </View>
     );
   }
@@ -212,11 +221,11 @@ function MainNavigator() {
   }
 
   return (
-    <NavigationContainer theme={APP_NAV_THEME}>
+    <NavigationContainer theme={navTheme}>
       <Stack.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: BRAND_PALETTE.warmIvory },
-          headerTintColor: BRAND_PALETTE.deepBrown,
+          headerStyle: { backgroundColor: palette.warmIvory },
+          headerTintColor: palette.deepBrown,
           headerTitleStyle: { fontWeight: '700' },
         }}
       >
@@ -243,20 +252,29 @@ function MainNavigator() {
   );
 }
 
+function ThemedRoot() {
+  const { palette, isDark } = useAppTheme();
+  return (
+    <AuthProvider>
+      <StatusBar
+        style={isDark ? 'light' : 'dark'}
+        backgroundColor={palette.warmIvory}
+        translucent={false}
+      />
+      <MainNavigator />
+    </AuthProvider>
+  );
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
       <AppErrorBoundary>
-        <AppLanguageProvider>
-          <AuthProvider>
-            <StatusBar
-              style="dark"
-              backgroundColor={BRAND_PALETTE.warmIvory}
-              translucent={false}
-            />
-            <MainNavigator />
-          </AuthProvider>
-        </AppLanguageProvider>
+        <AppThemeProvider>
+          <AppLanguageProvider>
+            <ThemedRoot />
+          </AppLanguageProvider>
+        </AppThemeProvider>
       </AppErrorBoundary>
     </SafeAreaProvider>
   );

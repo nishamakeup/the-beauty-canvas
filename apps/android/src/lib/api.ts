@@ -179,6 +179,7 @@ export async function fetchAllServices(): Promise<ServiceItem[]> {
 export async function saveServiceItem(
   service: Partial<ServiceItem> & { id?: string }
 ): Promise<ServiceItem> {
+  let saved: ServiceItem;
   if (service.id) {
     const { data, error } = await supabase
       .from('services')
@@ -187,15 +188,18 @@ export async function saveServiceItem(
       .select('*')
       .single();
     if (error) throw error;
-    return data as ServiceItem;
+    saved = data as ServiceItem;
+  } else {
+    const { data, error } = await supabase
+      .from('services')
+      .insert(service)
+      .select('*')
+      .single();
+    if (error) throw error;
+    saved = data as ServiceItem;
   }
-  const { data, error } = await supabase
-    .from('services')
-    .insert(service)
-    .select('*')
-    .single();
-  if (error) throw error;
-  return data as ServiceItem;
+  supabase.functions.invoke('sheets-sync', { body: { mode: 'services' } }).catch(() => undefined);
+  return saved;
 }
 
 export async function uploadServiceImage(localUri: string, serviceSlug: string): Promise<{

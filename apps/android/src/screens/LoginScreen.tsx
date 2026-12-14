@@ -1,5 +1,6 @@
-import { BRAND_PALETTE } from '@beauty-canvas/shared-constants';
-import { useState } from 'react';
+import type { BrandPalette } from '@beauty-canvas/shared-constants';
+import { Ionicons } from '@expo/vector-icons';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,11 +14,14 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppLanguage } from '../context/AppLanguageContext';
+import { useAppTheme } from '../context/AppThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 export function LoginScreen() {
   const { t, language, setLanguage } = useAppLanguage();
+  const { palette, isDark, toggleTheme } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const { signIn, sendPasswordReset } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -65,6 +69,17 @@ export function LoginScreen() {
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.langRow}>
             <Pressable
+              onPress={toggleTheme}
+              accessibilityLabel={isDark ? t.nav.switchToLight : t.nav.switchToDark}
+              style={styles.iconChip}
+            >
+              <Ionicons
+                name={isDark ? 'sunny-outline' : 'moon-outline'}
+                size={16}
+                color={palette.deepBrown}
+              />
+            </Pressable>
+            <Pressable
               onPress={() => setLanguage(language === 'en' ? 'hi' : 'en')}
               style={styles.langChip}
             >
@@ -96,7 +111,7 @@ export function LoginScreen() {
               autoCapitalize="none"
               keyboardType="email-address"
               placeholder="nisha@example.com"
-              placeholderTextColor={BRAND_PALETTE.softTaupe}
+              placeholderTextColor={palette.softTaupe}
               style={styles.input}
             />
 
@@ -106,7 +121,7 @@ export function LoginScreen() {
               onChangeText={setPassword}
               secureTextEntry
               placeholder="••••••••••••"
-              placeholderTextColor={BRAND_PALETTE.softTaupe}
+              placeholderTextColor={palette.softTaupe}
               style={styles.input}
             />
 
@@ -123,7 +138,7 @@ export function LoginScreen() {
               ]}
             >
               {submitting ? (
-                <ActivityIndicator color={BRAND_PALETTE.white} />
+                <ActivityIndicator color={palette.white} />
               ) : (
                 <Text style={styles.primaryBtnText}>{t.android.login.signIn}</Text>
               )}
@@ -143,143 +158,157 @@ export function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: BRAND_PALETTE.warmIvory,
-  },
-  scroll: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
-  },
-  langRow: {
-    alignItems: 'flex-end',
-    marginBottom: 16,
-  },
-  langChip: {
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-  },
-  langChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: BRAND_PALETTE.deepBrown,
-  },
-  brandBlock: {
-    alignItems: 'center',
-    marginBottom: 28,
-  },
-  monogram: {
-    width: 68,
-    height: 68,
-    borderRadius: 20,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: BRAND_PALETTE.dustyRose,
-    marginBottom: 14,
-  },
-  monogramText: {
-    color: BRAND_PALETTE.champagneBeige,
-    fontSize: 24,
-    fontWeight: '700',
-    letterSpacing: 2,
-  },
-  brandTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    letterSpacing: 2,
-    color: BRAND_PALETTE.deepBrown,
-    textAlign: 'center',
-  },
-  brandSubtitle: {
-    marginTop: 6,
-    fontSize: 12,
-    letterSpacing: 1.1,
-    color: BRAND_PALETTE.deepBrownMuted,
-    textTransform: 'uppercase',
-    textAlign: 'center',
-  },
-  warningBox: {
-    marginBottom: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.dustyRose,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    padding: 12,
-  },
-  warningText: {
-    fontSize: 12,
-    lineHeight: 18,
-    color: BRAND_PALETTE.deepBrownMuted,
-  },
-  card: {
-    backgroundColor: BRAND_PALETTE.white,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    padding: 22,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: BRAND_PALETTE.deepBrown,
-    marginBottom: 8,
-  },
-  input: {
-    minHeight: 48,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    color: BRAND_PALETTE.deepBrown,
-  },
-  errorText: {
-    marginTop: 12,
-    fontSize: 13,
-    color: BRAND_PALETTE.error,
-  },
-  infoText: {
-    marginTop: 12,
-    fontSize: 13,
-    color: BRAND_PALETTE.success,
-  },
-  primaryBtn: {
-    marginTop: 22,
-    minHeight: 50,
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryBtnText: {
-    color: BRAND_PALETTE.white,
-    fontSize: 15,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-  },
-  forgotBtn: {
-    marginTop: 14,
-    alignItems: 'center',
-    paddingVertical: 6,
-  },
-  forgotText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: BRAND_PALETTE.deepBrownMuted,
-  },
-  footerNote: {
-    marginTop: 24,
-    textAlign: 'center',
-    fontSize: 11,
-    color: BRAND_PALETTE.softTaupe,
-  },
-});
+const createStyles = (palette: BrandPalette) =>
+  StyleSheet.create({
+    safe: {
+      flex: 1,
+      backgroundColor: palette.warmIvory,
+    },
+    scroll: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: 24,
+    },
+    langRow: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      alignItems: 'center',
+      gap: 8,
+      marginBottom: 16,
+    },
+    iconChip: {
+      width: 34,
+      height: 34,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    langChip: {
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      paddingHorizontal: 14,
+      paddingVertical: 7,
+    },
+    langChipText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: palette.deepBrown,
+    },
+    brandBlock: {
+      alignItems: 'center',
+      marginBottom: 28,
+    },
+    monogram: {
+      width: 68,
+      height: 68,
+      borderRadius: 20,
+      backgroundColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1.5,
+      borderColor: palette.dustyRose,
+      marginBottom: 14,
+    },
+    monogramText: {
+      color: palette.white,
+      fontSize: 24,
+      fontWeight: '700',
+      letterSpacing: 2,
+    },
+    brandTitle: {
+      fontSize: 22,
+      fontWeight: '700',
+      letterSpacing: 2,
+      color: palette.deepBrown,
+      textAlign: 'center',
+    },
+    brandSubtitle: {
+      marginTop: 6,
+      fontSize: 12,
+      letterSpacing: 1.1,
+      color: palette.deepBrownMuted,
+      textTransform: 'uppercase',
+      textAlign: 'center',
+    },
+    warningBox: {
+      marginBottom: 16,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: palette.dustyRose,
+      backgroundColor: palette.ivorySurface,
+      padding: 12,
+    },
+    warningText: {
+      fontSize: 12,
+      lineHeight: 18,
+      color: palette.deepBrownMuted,
+    },
+    card: {
+      backgroundColor: palette.white,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      padding: 22,
+    },
+    label: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: palette.deepBrown,
+      marginBottom: 8,
+    },
+    input: {
+      minHeight: 48,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 14,
+      fontSize: 15,
+      color: palette.deepBrown,
+    },
+    errorText: {
+      marginTop: 12,
+      fontSize: 13,
+      color: palette.error,
+    },
+    infoText: {
+      marginTop: 12,
+      fontSize: 13,
+      color: palette.success,
+    },
+    primaryBtn: {
+      marginTop: 22,
+      minHeight: 50,
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    primaryBtnText: {
+      color: palette.white,
+      fontSize: 15,
+      fontWeight: '700',
+      letterSpacing: 0.6,
+    },
+    forgotBtn: {
+      marginTop: 14,
+      alignItems: 'center',
+      paddingVertical: 6,
+    },
+    forgotText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: palette.deepBrownMuted,
+    },
+    footerNote: {
+      marginTop: 24,
+      textAlign: 'center',
+      fontSize: 11,
+      color: palette.softTaupe,
+    },
+  });

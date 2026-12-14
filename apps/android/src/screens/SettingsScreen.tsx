@@ -1,10 +1,13 @@
-import { BRAND_PALETTE, DEFAULT_CONTACT_PLACEHOLDERS } from '@beauty-canvas/shared-constants';
+import {
+  DEFAULT_CONTACT_PLACEHOLDERS,
+  type BrandPalette,
+} from '@beauty-canvas/shared-constants';
 import type {
   BusinessContactSettings,
   NotificationPreferences,
   SyncLog,
 } from '@beauty-canvas/shared-types';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -16,6 +19,7 @@ import {
   View,
 } from 'react-native';
 import { useAppLanguage } from '../context/AppLanguageContext';
+import { useAppTheme } from '../context/AppThemeContext';
 import { useAuth } from '../context/AuthContext';
 import {
   fetchStudioSettings,
@@ -27,6 +31,8 @@ import { supabase } from '../lib/supabase';
 
 export function SettingsScreen() {
   const { language, setLanguage, t } = useAppLanguage();
+  const { theme, setTheme, palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const { adminUser, signOut } = useAuth();
 
   const [contact, setContact] = useState<BusinessContactSettings>({
@@ -130,7 +136,7 @@ export function SettingsScreen() {
             onPress={() => setLanguage('en')}
             style={[styles.langBtn, language === 'en' && styles.langBtnActive]}
           >
-            <Text style={[styles.langText, language === 'en' && { color: BRAND_PALETTE.white }]}>
+            <Text style={[styles.langText, language === 'en' && { color: palette.white }]}>
               English
             </Text>
           </Pressable>
@@ -138,8 +144,31 @@ export function SettingsScreen() {
             onPress={() => setLanguage('hi')}
             style={[styles.langBtn, language === 'hi' && styles.langBtnActive]}
           >
-            <Text style={[styles.langText, language === 'hi' && { color: BRAND_PALETTE.white }]}>
+            <Text style={[styles.langText, language === 'hi' && { color: palette.white }]}>
               हिंदी (Hindi)
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* Appearance (Light / Dark) */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>{t.android.settings.appearance}</Text>
+        <View style={styles.langRow}>
+          <Pressable
+            onPress={() => setTheme('light')}
+            style={[styles.langBtn, theme === 'light' && styles.langBtnActive]}
+          >
+            <Text style={[styles.langText, theme === 'light' && { color: palette.white }]}>
+              {t.android.settings.lightMode}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setTheme('dark')}
+            style={[styles.langBtn, theme === 'dark' && styles.langBtnActive]}
+          >
+            <Text style={[styles.langText, theme === 'dark' && { color: palette.white }]}>
+              {t.android.settings.darkMode}
             </Text>
           </Pressable>
         </View>
@@ -153,13 +182,15 @@ export function SettingsScreen() {
           value={contact.phone}
           onChangeText={(v) => setContact((p) => ({ ...p, phone: v }))}
           placeholder="+91 ..."
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
-        <Text style={styles.label}>WhatsApp Business Number</Text>
+        <Text style={styles.label}>WhatsApp Business Number (Optional)</Text>
         <TextInput
           value={contact.whatsapp_number}
           onChangeText={(v) => setContact((p) => ({ ...p, whatsapp_number: v }))}
           placeholder="+91 ..."
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
         <Text style={styles.label}>Business Email</Text>
@@ -168,6 +199,7 @@ export function SettingsScreen() {
           onChangeText={(v) => setContact((p) => ({ ...p, email: v }))}
           autoCapitalize="none"
           placeholder="studio@example.com"
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
         <Text style={styles.label}>Instagram Handle</Text>
@@ -176,6 +208,7 @@ export function SettingsScreen() {
           onChangeText={(v) => setContact((p) => ({ ...p, instagram_handle: v }))}
           autoCapitalize="none"
           placeholder="@_glambynisha"
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
         <Text style={styles.label}>Instagram Link (URL)</Text>
@@ -184,18 +217,21 @@ export function SettingsScreen() {
           onChangeText={(v) => setContact((p) => ({ ...p, instagram_url: v }))}
           autoCapitalize="none"
           placeholder="https://www.instagram.com/..."
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
         <Text style={styles.label}>Location (English)</Text>
         <TextInput
           value={contact.location_en}
           onChangeText={(v) => setContact((p) => ({ ...p, location_en: v }))}
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
         <Text style={styles.label}>Location (Hindi)</Text>
         <TextInput
           value={contact.location_hi}
           onChangeText={(v) => setContact((p) => ({ ...p, location_hi: v }))}
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
         <Pressable disabled={saving} onPress={handleSaveContact} style={styles.primaryBtn}>
@@ -262,6 +298,7 @@ export function SettingsScreen() {
           value={newPassword}
           onChangeText={setNewPassword}
           secureTextEntry
+          placeholderTextColor={palette.softTaupe}
           style={styles.input}
         />
         <Pressable onPress={handlePasswordChange} style={styles.secondaryBtn}>
@@ -285,6 +322,8 @@ function PrefToggle({
   value: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const { palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   return (
     <View style={styles.prefRow}>
       <Text style={styles.prefLabel}>{label}</Text>
@@ -293,83 +332,85 @@ function PrefToggle({
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BRAND_PALETTE.warmIvory },
-  content: { padding: 16, paddingBottom: 40 },
-  pageTitle: { fontSize: 22, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  accountSub: { marginTop: 2, marginBottom: 14, fontSize: 12, color: BRAND_PALETTE.deepBrownMuted },
-  card: {
-    marginBottom: 14,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 16,
-  },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: BRAND_PALETTE.deepBrown, marginBottom: 10 },
-  langRow: { flexDirection: 'row', gap: 10 },
-  langBtn: {
-    flex: 1,
-    minHeight: 42,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  langBtnActive: { backgroundColor: BRAND_PALETTE.deepBrown, borderColor: BRAND_PALETTE.deepBrown },
-  langText: { fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  label: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrownMuted, marginTop: 10, marginBottom: 4 },
-  input: {
-    minHeight: 42,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 12,
-    fontSize: 14,
-  },
-  primaryBtn: {
-    marginTop: 16,
-    minHeight: 44,
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryBtnText: { color: BRAND_PALETTE.white, fontSize: 13, fontWeight: '700' },
-  secondaryBtn: {
-    marginTop: 10,
-    minHeight: 42,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryBtnText: { fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  prefRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 6,
-  },
-  prefLabel: { fontSize: 13, color: BRAND_PALETTE.deepBrown },
-  syncRow: {
-    marginTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: BRAND_PALETTE.borderSubtle,
-    paddingTop: 8,
-  },
-  syncTitle: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  syncDetail: { fontSize: 11, color: BRAND_PALETTE.deepBrownMuted, marginTop: 2 },
-  logoutBtn: {
-    marginTop: 16,
-    minHeight: 46,
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.error,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoutText: { color: BRAND_PALETTE.white, fontSize: 14, fontWeight: '700' },
-});
+const createStyles = (palette: BrandPalette) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: palette.warmIvory },
+    content: { padding: 16, paddingBottom: 40 },
+    pageTitle: { fontSize: 22, fontWeight: '700', color: palette.deepBrown },
+    accountSub: { marginTop: 2, marginBottom: 14, fontSize: 12, color: palette.deepBrownMuted },
+    card: {
+      marginBottom: 14,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 16,
+    },
+    cardTitle: { fontSize: 15, fontWeight: '700', color: palette.deepBrown, marginBottom: 10 },
+    langRow: { flexDirection: 'row', gap: 10 },
+    langBtn: {
+      flex: 1,
+      minHeight: 42,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    langBtnActive: { backgroundColor: palette.deepBrown, borderColor: palette.deepBrown },
+    langText: { fontSize: 13, fontWeight: '700', color: palette.deepBrown },
+    label: { fontSize: 12, fontWeight: '700', color: palette.deepBrownMuted, marginTop: 10, marginBottom: 4 },
+    input: {
+      minHeight: 42,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 12,
+      fontSize: 14,
+      color: palette.deepBrown,
+    },
+    primaryBtn: {
+      marginTop: 16,
+      minHeight: 44,
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    primaryBtnText: { color: palette.white, fontSize: 13, fontWeight: '700' },
+    secondaryBtn: {
+      marginTop: 10,
+      minHeight: 42,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    secondaryBtnText: { fontSize: 13, fontWeight: '700', color: palette.deepBrown },
+    prefRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 6,
+    },
+    prefLabel: { fontSize: 13, color: palette.deepBrown },
+    syncRow: {
+      marginTop: 10,
+      borderTopWidth: 1,
+      borderTopColor: palette.borderSubtle,
+      paddingTop: 8,
+    },
+    syncTitle: { fontSize: 12, fontWeight: '700', color: palette.deepBrown },
+    syncDetail: { fontSize: 11, color: palette.deepBrownMuted, marginTop: 2 },
+    logoutBtn: {
+      marginTop: 16,
+      minHeight: 46,
+      borderRadius: 999,
+      backgroundColor: palette.error,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    logoutText: { color: palette.white, fontSize: 14, fontWeight: '700' },
+  });

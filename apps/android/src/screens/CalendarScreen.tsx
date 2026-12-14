@@ -1,4 +1,4 @@
-import { BRAND_PALETTE } from '@beauty-canvas/shared-constants';
+import type { BrandPalette } from '@beauty-canvas/shared-constants';
 import type { Appointment, AvailabilitySlot } from '@beauty-canvas/shared-types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import { StatusBadge } from '../components/StatusBadge';
+import { useAppTheme } from '../context/AppThemeContext';
 import {
   fetchAllAppointments,
   fetchAvailabilitySlots,
@@ -29,6 +30,8 @@ interface CalendarScreenProps {
 type CalendarViewMode = 'MONTH' | 'WEEK' | 'DAY';
 
 export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
+  const { palette } = useAppTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const [mode, setMode] = useState<CalendarViewMode>('MONTH');
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [cursorMonth, setCursorMonth] = useState(() => new Date());
@@ -219,12 +222,12 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
                   onPress={() => setSelectedDate(cell.iso!)}
                   style={[styles.dayCell, isSelected && styles.dayCellSelected]}
                 >
-                  <Text style={[styles.dayNum, isSelected && { color: BRAND_PALETTE.white }]}>
+                  <Text style={[styles.dayNum, isSelected && { color: palette.white }]}>
                     {cell.dayNum}
                   </Text>
                   <View style={styles.dotRow}>
-                    {hasAppt ? <View style={[styles.dot, { backgroundColor: BRAND_PALETTE.success }]} /> : null}
-                    {hasBlock ? <View style={[styles.dot, { backgroundColor: BRAND_PALETTE.error }]} /> : null}
+                    {hasAppt ? <View style={[styles.dot, { backgroundColor: palette.success }]} /> : null}
+                    {hasBlock ? <View style={[styles.dot, { backgroundColor: palette.error }]} /> : null}
                   </View>
                 </Pressable>
               );
@@ -244,7 +247,7 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
                 onPress={() => setSelectedDate(iso)}
                 style={[styles.weekCell, active && styles.dayCellSelected]}
               >
-                <Text style={[styles.weekCellText, active && { color: BRAND_PALETTE.white }]}>
+                <Text style={[styles.weekCellText, active && { color: palette.white }]}>
                   {iso.slice(8)}
                 </Text>
               </Pressable>
@@ -304,8 +307,8 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
                 {
                   backgroundColor:
                     slot.slot_type === 'BLOCKED'
-                      ? BRAND_PALETTE.errorBg
-                      : BRAND_PALETTE.successBg,
+                      ? palette.errorBg
+                      : palette.successBg,
                 },
               ]}
             >
@@ -314,7 +317,7 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
                   fontSize: 12,
                   fontWeight: '600',
                   color:
-                    slot.slot_type === 'BLOCKED' ? BRAND_PALETTE.error : BRAND_PALETTE.success,
+                    slot.slot_type === 'BLOCKED' ? palette.error : palette.success,
                 }}
               >
                 {slot.slot_type}: {slot.start_time} - {slot.end_time}
@@ -364,7 +367,7 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
                   onPress={() => Linking.openURL(`tel:${activeAppt.phone}`)}
                   style={{ marginBottom: 6 }}
                 >
-                  <Text style={{ fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.dustyRose }}>
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: palette.dustyRose }}>
                     Call Customer: {activeAppt.phone}
                   </Text>
                 </Pressable>
@@ -380,18 +383,21 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
               <TextInput
                 value={rescheduleDate}
                 onChangeText={setRescheduleDate}
+                placeholderTextColor={palette.softTaupe}
                 style={styles.modalInput}
               />
               <Text style={styles.label}>Start Time (HH:MM)</Text>
               <TextInput
                 value={rescheduleStart}
                 onChangeText={setRescheduleStart}
+                placeholderTextColor={palette.softTaupe}
                 style={styles.modalInput}
               />
               <Text style={styles.label}>End Time (HH:MM)</Text>
               <TextInput
                 value={rescheduleEnd}
                 onChangeText={setRescheduleEnd}
+                placeholderTextColor={palette.softTaupe}
                 style={styles.modalInput}
               />
 
@@ -401,13 +407,13 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
                 </Pressable>
                 <Pressable
                   onPress={() => handleApptStatus('COMPLETED')}
-                  style={[styles.primaryBtn, { backgroundColor: BRAND_PALETTE.success }]}
+                  style={[styles.primaryBtn, { backgroundColor: palette.success }]}
                 >
                   <Text style={styles.primaryBtnText}>Mark Completed</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => handleApptStatus('CANCELLED')}
-                  style={[styles.primaryBtn, { backgroundColor: BRAND_PALETTE.error }]}
+                  style={[styles.primaryBtn, { backgroundColor: palette.error }]}
                 >
                   <Text style={styles.primaryBtnText}>Cancel Appointment</Text>
                 </Pressable>
@@ -423,142 +429,144 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: BRAND_PALETTE.warmIvory },
-  content: { padding: 16, paddingBottom: 36 },
-  modeRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
-  modeBtn: {
-    flex: 1,
-    minHeight: 38,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modeBtnActive: { backgroundColor: BRAND_PALETTE.deepBrown, borderColor: BRAND_PALETTE.deepBrown },
-  modeText: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  modeTextActive: { color: BRAND_PALETTE.white },
-  calendarCard: {
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 14,
-  },
-  monthHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  navBtn: { padding: 8 },
-  navBtnText: { fontSize: 22, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  monthTitle: { fontSize: 16, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  weekLabels: { flexDirection: 'row', marginBottom: 6 },
-  weekLabel: {
-    width: '14.28%',
-    textAlign: 'center',
-    fontSize: 11,
-    fontWeight: '700',
-    color: BRAND_PALETTE.softTaupe,
-  },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  dayCell: {
-    width: '14.28%',
-    aspectRatio: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-  },
-  dayCellSelected: { backgroundColor: BRAND_PALETTE.deepBrown },
-  dayNum: { fontSize: 13, fontWeight: '600', color: BRAND_PALETTE.deepBrown },
-  dotRow: { flexDirection: 'row', gap: 3, marginTop: 2 },
-  dot: { width: 5, height: 5, borderRadius: 3 },
-  weekStrip: {
-    flexDirection: 'row',
-    gap: 6,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 10,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-  },
-  weekCell: {
-    flex: 1,
-    minHeight: 44,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  weekCellText: { fontSize: 14, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  dateBar: {
-    marginTop: 18,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  dateHeading: { fontSize: 15, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  availBtn: {
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.champagneBeige,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  availBtnText: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  slotsBox: { gap: 6, marginBottom: 12 },
-  slotPill: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
-  emptyCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 24,
-    alignItems: 'center',
-  },
-  emptyText: { fontSize: 13, color: BRAND_PALETTE.deepBrownMuted },
-  apptCard: {
-    marginBottom: 10,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.white,
-    padding: 14,
-  },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  apptTime: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.dustyRose },
-  apptCustomer: { marginTop: 4, fontSize: 16, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  apptService: { fontSize: 13, fontWeight: '600', color: BRAND_PALETTE.deepBrownMuted },
-  apptLoc: { marginTop: 4, fontSize: 12, color: BRAND_PALETTE.softTaupe },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(73,59,54,0.55)',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  modalCard: { backgroundColor: BRAND_PALETTE.white, borderRadius: 20, padding: 20 },
-  modalTitle: { fontSize: 17, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
-  modalSub: { fontSize: 12, color: BRAND_PALETTE.deepBrownMuted, marginBottom: 10 },
-  label: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrownMuted, marginTop: 10, marginBottom: 4 },
-  modalInput: {
-    minHeight: 42,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: BRAND_PALETTE.borderSubtle,
-    backgroundColor: BRAND_PALETTE.ivorySurface,
-    paddingHorizontal: 12,
-  },
-  modalBtns: { marginTop: 16, gap: 8 },
-  primaryBtn: {
-    minHeight: 44,
-    borderRadius: 999,
-    backgroundColor: BRAND_PALETTE.deepBrown,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryBtnText: { color: BRAND_PALETTE.white, fontSize: 13, fontWeight: '700' },
-  closeBtn: { alignItems: 'center', paddingVertical: 10 },
-  closeBtnText: { fontSize: 13, fontWeight: '600', color: BRAND_PALETTE.deepBrownMuted },
-});
+const createStyles = (palette: BrandPalette) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: palette.warmIvory },
+    content: { padding: 16, paddingBottom: 36 },
+    modeRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+    modeBtn: {
+      flex: 1,
+      minHeight: 38,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    modeBtnActive: { backgroundColor: palette.deepBrown, borderColor: palette.deepBrown },
+    modeText: { fontSize: 12, fontWeight: '700', color: palette.deepBrown },
+    modeTextActive: { color: palette.white },
+    calendarCard: {
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 14,
+    },
+    monthHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 10,
+    },
+    navBtn: { padding: 8 },
+    navBtnText: { fontSize: 22, fontWeight: '700', color: palette.deepBrown },
+    monthTitle: { fontSize: 16, fontWeight: '700', color: palette.deepBrown },
+    weekLabels: { flexDirection: 'row', marginBottom: 6 },
+    weekLabel: {
+      width: '14.28%',
+      textAlign: 'center',
+      fontSize: 11,
+      fontWeight: '700',
+      color: palette.softTaupe,
+    },
+    grid: { flexDirection: 'row', flexWrap: 'wrap' },
+    dayCell: {
+      width: '14.28%',
+      aspectRatio: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 10,
+    },
+    dayCellSelected: { backgroundColor: palette.deepBrown },
+    dayNum: { fontSize: 13, fontWeight: '600', color: palette.deepBrown },
+    dotRow: { flexDirection: 'row', gap: 3, marginTop: 2 },
+    dot: { width: 5, height: 5, borderRadius: 3 },
+    weekStrip: {
+      flexDirection: 'row',
+      gap: 6,
+      backgroundColor: palette.white,
+      padding: 10,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+    },
+    weekCell: {
+      flex: 1,
+      minHeight: 44,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    weekCellText: { fontSize: 14, fontWeight: '700', color: palette.deepBrown },
+    dateBar: {
+      marginTop: 18,
+      marginBottom: 10,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    dateHeading: { fontSize: 15, fontWeight: '700', color: palette.deepBrown },
+    availBtn: {
+      borderRadius: 999,
+      backgroundColor: palette.champagneBeige,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+    },
+    availBtnText: { fontSize: 12, fontWeight: '700', color: palette.deepBrown },
+    slotsBox: { gap: 6, marginBottom: 12 },
+    slotPill: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+    emptyCard: {
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 24,
+      alignItems: 'center',
+    },
+    emptyText: { fontSize: 13, color: palette.deepBrownMuted },
+    apptCard: {
+      marginBottom: 10,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.white,
+      padding: 14,
+    },
+    rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    apptTime: { fontSize: 12, fontWeight: '700', color: palette.dustyRose },
+    apptCustomer: { marginTop: 4, fontSize: 16, fontWeight: '700', color: palette.deepBrown },
+    apptService: { fontSize: 13, fontWeight: '600', color: palette.deepBrownMuted },
+    apptLoc: { marginTop: 4, fontSize: 12, color: palette.softTaupe },
+    modalBackdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(22,17,15,0.65)',
+      justifyContent: 'center',
+      padding: 20,
+    },
+    modalCard: { backgroundColor: palette.white, borderRadius: 20, padding: 20 },
+    modalTitle: { fontSize: 17, fontWeight: '700', color: palette.deepBrown },
+    modalSub: { fontSize: 12, color: palette.deepBrownMuted, marginBottom: 10 },
+    label: { fontSize: 12, fontWeight: '700', color: palette.deepBrownMuted, marginTop: 10, marginBottom: 4 },
+    modalInput: {
+      minHeight: 42,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: palette.borderSubtle,
+      backgroundColor: palette.ivorySurface,
+      paddingHorizontal: 12,
+      color: palette.deepBrown,
+    },
+    modalBtns: { marginTop: 16, gap: 8 },
+    primaryBtn: {
+      minHeight: 44,
+      borderRadius: 999,
+      backgroundColor: palette.deepBrown,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    primaryBtnText: { color: palette.white, fontSize: 13, fontWeight: '700' },
+    closeBtn: { alignItems: 'center', paddingVertical: 10 },
+    closeBtnText: { fontSize: 13, fontWeight: '600', color: palette.deepBrownMuted },
+  });

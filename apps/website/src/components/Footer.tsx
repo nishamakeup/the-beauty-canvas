@@ -19,7 +19,7 @@ export function Footer({ contact }: FooterProps) {
       : '');
 
   return (
-    <footer className="bg-[#493B36] text-[#F7F3EE]">
+    <footer className="bg-[#493B36] text-[#F7F3EE] dark:border-t dark:border-[#3E312B] dark:bg-[#100C0B]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-10 lg:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-1">

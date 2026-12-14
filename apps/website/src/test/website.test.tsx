@@ -63,4 +63,19 @@ describe('THE BEAUTY CANVAS Website', () => {
       screen.getByText('Please choose a preferred appointment date.')
     ).toBeInTheDocument();
   });
+
+  it('toggles between light and dark theme and persists preference', async () => {
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Bridal Makeup' });
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    const themeToggle = screen.getByRole('button', { name: /Switch to dark theme/i });
+    fireEvent.click(themeToggle);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(window.localStorage.getItem('tbc_website_theme')).toBe('dark');
+    expect(screen.getByRole('button', { name: /Switch to light theme/i })).toBeInTheDocument();
+
+    document.documentElement.classList.remove('dark');
+  });
 });
