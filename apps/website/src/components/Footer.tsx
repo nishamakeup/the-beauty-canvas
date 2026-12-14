@@ -66,6 +66,13 @@ export function Footer({ contact }: FooterProps) {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-[#E8D9C8]">
               <li>{language === 'hi' ? contact.location_hi : contact.location_en}</li>
+              {contact.email && (
+                <li>
+                  <a href={`mailto:${contact.email}`} className="break-all hover:text-[#FFFFFF]">
+                    {contact.email}
+                  </a>
+                </li>
+              )}
               {contact.phone && (
                 <li>
                   <a href={`tel:${contact.phone}`} className="hover:text-[#FFFFFF]">

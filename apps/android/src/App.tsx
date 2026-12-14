@@ -14,7 +14,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppLanguageProvider, useAppLanguage } from './context/AppLanguageContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AvailabilityScreen } from './screens/AvailabilityScreen';
@@ -64,7 +64,7 @@ class AppErrorBoundary extends React.Component<
   render() {
     if (this.state.error) {
       return (
-        <View style={errorStyles.container}>
+        <SafeAreaView style={errorStyles.container} edges={['top', 'bottom', 'left', 'right']}>
           <ScrollView contentContainerStyle={errorStyles.scroll}>
             <Text style={errorStyles.title}>Something went wrong</Text>
             <Text style={errorStyles.msg}>{this.state.error.message}</Text>
@@ -75,7 +75,7 @@ class AppErrorBoundary extends React.Component<
               <Text style={errorStyles.btnText}>Try Again</Text>
             </Pressable>
           </ScrollView>
-        </View>
+        </SafeAreaView>
       );
     }
     return this.props.children;
@@ -100,6 +100,7 @@ const errorStyles = StyleSheet.create({
 function MainTabs() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { t } = useAppLanguage();
+  const insets = useSafeAreaInsets();
   const [enquiryFilter, setEnquiryFilter] = useState<string | undefined>(undefined);
 
   return (
@@ -110,8 +111,9 @@ function MainTabs() {
         tabBarStyle: {
           backgroundColor: BRAND_PALETTE.white,
           borderTopColor: BRAND_PALETTE.borderSubtle,
-          height: 62,
-          paddingBottom: 8,
+          height: 58 + insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 8),
+          paddingTop: 6,
         },
         tabBarActiveTintColor: BRAND_PALETTE.deepBrown,
         tabBarInactiveTintColor: BRAND_PALETTE.softTaupe,
@@ -247,7 +249,11 @@ export default function App() {
       <AppErrorBoundary>
         <AppLanguageProvider>
           <AuthProvider>
-            <StatusBar style="dark" />
+            <StatusBar
+              style="dark"
+              backgroundColor={BRAND_PALETTE.warmIvory}
+              translucent={false}
+            />
             <MainNavigator />
           </AuthProvider>
         </AppLanguageProvider>

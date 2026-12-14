@@ -16,6 +16,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppLanguage } from '../context/AppLanguageContext';
 import { fetchAllServices, saveServiceItem, uploadServiceImage } from '../lib/api';
 
@@ -163,7 +164,7 @@ export function ServicesScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.topBar}>
         <Text style={styles.heading}>Services & Pricing</Text>
         <Pressable onPress={() => openModal()} style={styles.addBtn}>
@@ -305,7 +306,7 @@ export function ServicesScreen() {
           </ScrollView>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 

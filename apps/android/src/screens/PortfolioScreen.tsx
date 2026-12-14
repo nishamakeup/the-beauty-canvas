@@ -17,6 +17,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppLanguage } from '../context/AppLanguageContext';
 import {
   deletePortfolioItem,
@@ -189,7 +190,7 @@ export function PortfolioScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={styles.topBar}>
         <Text style={styles.heading}>Portfolio Manager</Text>
         <Pressable onPress={handlePickImage} style={styles.uploadBtn}>
@@ -393,7 +394,7 @@ export function PortfolioScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 

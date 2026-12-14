@@ -10,6 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandHeader } from '../components/BrandHeader';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAppLanguage } from '../context/AppLanguageContext';
@@ -127,11 +128,12 @@ export function DashboardScreen({
   ];
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}
-    >
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadData} />}
+      >
       <BrandHeader />
       <Text style={styles.welcome}>{t.android.dashboard.welcome}</Text>
 
@@ -189,7 +191,8 @@ export function DashboardScreen({
           </Text>
         </View>
       ) : null}
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
