@@ -1,6 +1,6 @@
 import { BRAND_PALETTE, SERVICE_CATEGORY_LABELS } from '@beauty-canvas/shared-constants';
 import type { ServiceCategory, ServiceItem } from '@beauty-canvas/shared-types';
-import { validateServiceInput } from '@beauty-canvas/validation';
+import { validatePortfolioFile, validateServiceInput } from '@beauty-canvas/validation';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -86,13 +86,28 @@ export function ServicesScreen() {
   };
 
   const pickServiceImage = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert('Permission Needed', 'Please allow photo library access to choose a service image.');
+      return;
+    }
+
     const res = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       quality: 0.85,
       allowsEditing: true,
     });
     if (!res.canceled && res.assets?.[0]) {
-      setLocalImageUri(res.assets[0].uri);
+      const asset = res.assets[0];
+      const check = validatePortfolioFile({
+        mimeType: asset.mimeType || 'image/jpeg',
+        sizeBytes: asset.fileSize ?? 1024 * 1024,
+      });
+      if (!check.valid) {
+        Alert.alert('Invalid Image', check.issues[0]?.message || 'Unsupported image file.');
+        return;
+      }
+      setLocalImageUri(asset.uri);
     }
   };
 

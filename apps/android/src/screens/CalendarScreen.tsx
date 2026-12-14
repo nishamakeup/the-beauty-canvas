@@ -3,6 +3,7 @@ import type { Appointment, AvailabilitySlot } from '@beauty-canvas/shared-types'
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
+  Linking,
   Modal,
   Pressable,
   RefreshControl,
@@ -252,6 +253,35 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
         </View>
       )}
 
+      {/* Daily Stepper */}
+      {mode === 'DAY' && (
+        <View style={styles.calendarCard}>
+          <View style={[styles.monthHeader, { marginBottom: 0 }]}>
+            <Pressable
+              onPress={() => {
+                const d = new Date(`${selectedDate}T00:00:00`);
+                d.setDate(d.getDate() - 1);
+                setSelectedDate(d.toISOString().slice(0, 10));
+              }}
+              style={styles.navBtn}
+            >
+              <Text style={styles.navBtnText}>‹</Text>
+            </Pressable>
+            <Text style={styles.monthTitle}>{selectedDate}</Text>
+            <Pressable
+              onPress={() => {
+                const d = new Date(`${selectedDate}T00:00:00`);
+                d.setDate(d.getDate() + 1);
+                setSelectedDate(d.toISOString().slice(0, 10));
+              }}
+              style={styles.navBtn}
+            >
+              <Text style={styles.navBtnText}>›</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+
       {/* Selected Date Header + Availability Button */}
       <View style={styles.dateBar}>
         <Text style={styles.dateHeading}>Schedule • {selectedDate}</Text>
@@ -323,52 +353,70 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
       {/* Appointment Detail / Reschedule Modal */}
       <Modal visible={Boolean(activeAppt)} transparent animationType="slide">
         <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>
-              {activeAppt?.customer_name} • {activeAppt?.service_name}
-            </Text>
-            <Text style={styles.modalSub}>{activeAppt?.event_location}</Text>
+          <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+            <View style={styles.modalCard}>
+              <Text style={styles.modalTitle}>
+                {activeAppt?.customer_name} • {activeAppt?.service_name}
+              </Text>
+              <Text style={styles.modalSub}>{activeAppt?.event_location}</Text>
+              {activeAppt?.phone ? (
+                <Pressable
+                  onPress={() => Linking.openURL(`tel:${activeAppt.phone}`)}
+                  style={{ marginBottom: 6 }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '700', color: BRAND_PALETTE.dustyRose }}>
+                    Call Customer: {activeAppt.phone}
+                  </Text>
+                </Pressable>
+              ) : null}
+              {activeAppt?.email ? (
+                <Text style={styles.modalSub}>Email: {activeAppt.email}</Text>
+              ) : null}
+              {activeAppt?.notes ? (
+                <Text style={styles.modalSub}>Notes: {activeAppt.notes}</Text>
+              ) : null}
 
-            <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
-            <TextInput
-              value={rescheduleDate}
-              onChangeText={setRescheduleDate}
-              style={styles.modalInput}
-            />
-            <Text style={styles.label}>Start Time (HH:MM)</Text>
-            <TextInput
-              value={rescheduleStart}
-              onChangeText={setRescheduleStart}
-              style={styles.modalInput}
-            />
-            <Text style={styles.label}>End Time (HH:MM)</Text>
-            <TextInput
-              value={rescheduleEnd}
-              onChangeText={setRescheduleEnd}
-              style={styles.modalInput}
-            />
+              <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
+              <TextInput
+                value={rescheduleDate}
+                onChangeText={setRescheduleDate}
+                style={styles.modalInput}
+              />
+              <Text style={styles.label}>Start Time (HH:MM)</Text>
+              <TextInput
+                value={rescheduleStart}
+                onChangeText={setRescheduleStart}
+                style={styles.modalInput}
+              />
+              <Text style={styles.label}>End Time (HH:MM)</Text>
+              <TextInput
+                value={rescheduleEnd}
+                onChangeText={setRescheduleEnd}
+                style={styles.modalInput}
+              />
 
-            <View style={styles.modalBtns}>
-              <Pressable onPress={handleReschedule} style={styles.primaryBtn}>
-                <Text style={styles.primaryBtnText}>Save Reschedule</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => handleApptStatus('COMPLETED')}
-                style={[styles.primaryBtn, { backgroundColor: BRAND_PALETTE.success }]}
-              >
-                <Text style={styles.primaryBtnText}>Mark Completed</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => handleApptStatus('CANCELLED')}
-                style={[styles.primaryBtn, { backgroundColor: BRAND_PALETTE.error }]}
-              >
-                <Text style={styles.primaryBtnText}>Cancel Appointment</Text>
-              </Pressable>
-              <Pressable onPress={() => setActiveAppt(null)} style={styles.closeBtn}>
-                <Text style={styles.closeBtnText}>Close</Text>
-              </Pressable>
+              <View style={styles.modalBtns}>
+                <Pressable onPress={handleReschedule} style={styles.primaryBtn}>
+                  <Text style={styles.primaryBtnText}>Save Reschedule</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => handleApptStatus('COMPLETED')}
+                  style={[styles.primaryBtn, { backgroundColor: BRAND_PALETTE.success }]}
+                >
+                  <Text style={styles.primaryBtnText}>Mark Completed</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => handleApptStatus('CANCELLED')}
+                  style={[styles.primaryBtn, { backgroundColor: BRAND_PALETTE.error }]}
+                >
+                  <Text style={styles.primaryBtnText}>Cancel Appointment</Text>
+                </Pressable>
+                <Pressable onPress={() => setActiveAppt(null)} style={styles.closeBtn}>
+                  <Text style={styles.closeBtnText}>Close</Text>
+                </Pressable>
+              </View>
             </View>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </ScrollView>

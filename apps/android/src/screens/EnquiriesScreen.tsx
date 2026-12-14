@@ -4,6 +4,7 @@ import {
   ENQUIRY_STATUSES,
 } from '@beauty-canvas/shared-constants';
 import type { Enquiry, EnquiryStatus } from '@beauty-canvas/shared-types';
+import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
@@ -51,8 +52,13 @@ export function EnquiriesScreen({ initialFilter, onSelectEnquiry }: EnquiriesScr
     }
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      loadEnquiries();
+    }, [loadEnquiries])
+  );
+
   useEffect(() => {
-    loadEnquiries();
     let channel: ReturnType<typeof supabase.channel> | null = null;
     try {
       channel = supabase

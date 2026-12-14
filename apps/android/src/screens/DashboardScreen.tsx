@@ -1,6 +1,7 @@
 import { BRAND_PALETTE } from '@beauty-canvas/shared-constants';
 import type { Appointment, Enquiry } from '@beauty-canvas/shared-types';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Pressable,
@@ -51,9 +52,13 @@ export function DashboardScreen({
     }
   }, []);
 
-  useEffect(() => {
-    loadData();
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData])
+  );
 
+  useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
     try {
       channel = supabase

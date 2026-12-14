@@ -148,6 +148,20 @@ export async function createAvailabilitySlot(
   return data as AvailabilitySlot;
 }
 
+export async function updateAvailabilitySlot(
+  id: string,
+  slot: Partial<Omit<AvailabilitySlot, 'id' | 'created_at' | 'updated_at' | 'created_by'>>
+): Promise<AvailabilitySlot> {
+  const { data, error } = await supabase
+    .from('availability')
+    .update(slot)
+    .eq('id', id)
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data as AvailabilitySlot;
+}
+
 export async function deleteAvailabilitySlot(id: string): Promise<void> {
   const { error } = await supabase.from('availability').delete().eq('id', id);
   if (error) throw error;

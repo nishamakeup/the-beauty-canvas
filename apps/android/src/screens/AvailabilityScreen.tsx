@@ -16,11 +16,13 @@ import {
   createAvailabilitySlot,
   deleteAvailabilitySlot,
   fetchAvailabilitySlots,
+  updateAvailabilitySlot,
 } from '../lib/api';
 
 export function AvailabilityScreen({ initialDate }: { initialDate?: string }) {
   const { t } = useAppLanguage();
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [slotDate, setSlotDate] = useState(
     initialDate || new Date().toISOString().slice(0, 10)
   );
@@ -41,7 +43,7 @@ export function AvailabilityScreen({ initialDate }: { initialDate?: string }) {
     loadSlots();
   }, [loadSlots]);
 
-  const handleAddSlot = async () => {
+  const handleSaveSlot = async () => {
     const check = validateAvailabilitySlotInput({
       slot_date: slotDate,
       start_time: startTime,
@@ -55,13 +57,33 @@ export function AvailabilityScreen({ initialDate }: { initialDate?: string }) {
     }
 
     try {
-      await createAvailabilitySlot(check.data);
+      if (editingId) {
+        await updateAvailabilitySlot(editingId, check.data);
+        setEditingId(null);
+        Alert.alert('Updated', 'Availability slot updated.');
+      } else {
+        await createAvailabilitySlot(check.data);
+        Alert.alert('Saved', 'Availability updated.');
+      }
       setReason('');
       await loadSlots();
-      Alert.alert('Saved', 'Availability updated.');
     } catch (err) {
       Alert.alert('Error', err instanceof Error ? err.message : 'Unable to save slot.');
     }
+  };
+
+  const handleStartEdit = (slot: AvailabilitySlot) => {
+    setEditingId(slot.id);
+    setSlotDate(slot.slot_date);
+    setSlotType(slot.slot_type);
+    setStartTime(slot.start_time.slice(0, 5));
+    setEndTime(slot.end_time.slice(0, 5));
+    setReason(slot.reason ?? '');
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setReason('');
   };
 
   const handleBlockFullDay = async () => {
@@ -131,9 +153,17 @@ export function AvailabilityScreen({ initialDate }: { initialDate?: string }) {
           style={styles.input}
         />
 
-        <Pressable onPress={handleAddSlot} style={styles.primaryBtn}>
-          <Text style={styles.primaryBtnText}>Save Time Slot</Text>
+        <Pressable onPress={handleSaveSlot} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>
+            {editingId ? 'Update Time Slot' : 'Save Time Slot'}
+          </Text>
         </Pressable>
+
+        {editingId ? (
+          <Pressable onPress={handleCancelEdit} style={styles.cancelEditBtn}>
+            <Text style={styles.cancelEditText}>Cancel Editing</Text>
+          </Pressable>
+        ) : null}
 
         <Pressable onPress={handleBlockFullDay} style={styles.secondaryBtn}>
           <Text style={styles.secondaryBtnText}>
@@ -147,7 +177,7 @@ export function AvailabilityScreen({ initialDate }: { initialDate?: string }) {
         <View key={s.id} style={styles.slotRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.slotDate}>
-              {s.slot_date} • {s.start_time} – {s.end_time}
+              {s.slot_date} • {s.start_time.slice(0, 5)} – {s.end_time.slice(0, 5)}
             </Text>
             <Text
               style={{
@@ -160,9 +190,14 @@ export function AvailabilityScreen({ initialDate }: { initialDate?: string }) {
               {s.reason ? ` — ${s.reason}` : ''}
             </Text>
           </View>
-          <Pressable onPress={() => handleDelete(s.id)} style={styles.removeBtn}>
-            <Text style={styles.removeText}>Remove</Text>
-          </Pressable>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <Pressable onPress={() => handleStartEdit(s)} style={styles.editBtn}>
+              <Text style={styles.editText}>Edit</Text>
+            </Pressable>
+            <Pressable onPress={() => handleDelete(s.id)} style={styles.removeBtn}>
+              <Text style={styles.removeText}>Remove</Text>
+            </Pressable>
+          </View>
         </View>
       ))}
     </ScrollView>
@@ -234,6 +269,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   slotDate: { fontSize: 14, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
+  editBtn: {
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: BRAND_PALETTE.borderSubtle,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  editText: { fontSize: 12, fontWeight: '700', color: BRAND_PALETTE.deepBrown },
+  cancelEditBtn: {
+    marginTop: 8,
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  cancelEditText: { fontSize: 12, fontWeight: '600', color: BRAND_PALETTE.deepBrownMuted },
   removeBtn: {
     borderRadius: 999,
     backgroundColor: BRAND_PALETTE.errorBg,

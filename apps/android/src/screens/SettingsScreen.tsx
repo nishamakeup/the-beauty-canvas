@@ -175,7 +175,15 @@ export function SettingsScreen() {
           value={contact.instagram_handle}
           onChangeText={(v) => setContact((p) => ({ ...p, instagram_handle: v }))}
           autoCapitalize="none"
-          placeholder="@thebeautycanvas"
+          placeholder="@_glambynisha"
+          style={styles.input}
+        />
+        <Text style={styles.label}>Instagram Link (URL)</Text>
+        <TextInput
+          value={contact.instagram_url}
+          onChangeText={(v) => setContact((p) => ({ ...p, instagram_url: v }))}
+          autoCapitalize="none"
+          placeholder="https://www.instagram.com/..."
           style={styles.input}
         />
         <Text style={styles.label}>Location (English)</Text>
