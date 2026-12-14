@@ -53,12 +53,19 @@ export function EnquiriesScreen({ initialFilter, onSelectEnquiry }: EnquiriesScr
 
   useEffect(() => {
     loadEnquiries();
-    const channel = supabase
-      .channel('enquiries-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, loadEnquiries)
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      channel = supabase
+        .channel('enquiries-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, loadEnquiries)
+        .subscribe();
+    } catch {
+      // Realtime optional fallback
+    }
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel).catch(() => undefined);
+      }
     };
   }, [loadEnquiries]);
 

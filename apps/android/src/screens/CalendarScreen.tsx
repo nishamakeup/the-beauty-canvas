@@ -58,13 +58,20 @@ export function CalendarScreen({ onOpenAvailability }: CalendarScreenProps) {
 
   useEffect(() => {
     loadSchedule();
-    const channel = supabase
-      .channel('calendar-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, loadSchedule)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'availability' }, loadSchedule)
-      .subscribe();
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    try {
+      channel = supabase
+        .channel('calendar-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, loadSchedule)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'availability' }, loadSchedule)
+        .subscribe();
+    } catch {
+      // Realtime optional fallback
+    }
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) {
+        supabase.removeChannel(channel).catch(() => undefined);
+      }
     };
   }, [loadSchedule]);
 
