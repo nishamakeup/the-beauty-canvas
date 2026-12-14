@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "THE BEAUTY CANVAS",
+    "name": "Beauty Canvas",
     "slug": "the-beauty-canvas-admin",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,14 +10,14 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F7F3EE"
+      "backgroundColor": "#FEF4F2"
     },
     "android": {
       "package": "com.thebeautycanvas.nishasharma.admin",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#493B36"
+        "backgroundColor": "#FEF4F2"
       },
       "permissions": [
         "android.permission.INTERNET",
