@@ -1,8 +1,12 @@
-import { DEFAULT_CONTACT_PLACEHOLDERS } from '@beauty-canvas/shared-constants';
+import {
+  DEFAULT_CONTACT_PLACEHOLDERS,
+  mergeServiceCategories,
+} from '@beauty-canvas/shared-constants';
 import type {
   BusinessContactSettings,
   FaqItem,
   PortfolioItem,
+  ServiceCategoryDefinition,
   ServiceItem,
   TestimonialItem,
 } from '@beauty-canvas/shared-types';
@@ -21,6 +25,7 @@ import {
   fetchActiveServices,
   fetchPublicContactSettings,
   fetchPublicFaqs,
+  fetchPublicServiceCategories,
   fetchPublishedPortfolio,
   fetchPublishedTestimonials,
 } from '../lib/api';
@@ -29,6 +34,9 @@ export function HomePage() {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [servicesError, setServicesError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<ServiceCategoryDefinition[]>(() =>
+    mergeServiceCategories()
+  );
 
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [portfolioLoading, setPortfolioLoading] = useState(true);
@@ -67,6 +75,10 @@ export function HomePage() {
       .then((data) => active && setContact(data))
       .catch(() => undefined);
 
+    fetchPublicServiceCategories()
+      .then((data) => active && setCategories(data))
+      .catch(() => undefined);
+
     return () => {
       active = false;
     };
@@ -86,12 +98,14 @@ export function HomePage() {
         <AboutSection />
         <ServicesSection
           services={services}
+          categories={categories}
           loading={servicesLoading}
           error={servicesError}
           onSelectService={handleSelectService}
         />
         <PortfolioSection
           items={portfolio}
+          categories={categories}
           loading={portfolioLoading}
           error={portfolioError}
         />

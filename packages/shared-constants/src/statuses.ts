@@ -1,7 +1,7 @@
 import type {
   AppointmentStatus,
   EnquiryStatus,
-  ServiceCategory,
+  ServiceCategoryDefinition,
 } from '@beauty-canvas/shared-types';
 
 export const ENQUIRY_STATUSES: readonly EnquiryStatus[] = [
@@ -116,7 +116,7 @@ export const APPOINTMENT_STATUS_META: Record<
 };
 
 export const SERVICE_CATEGORY_LABELS: Record<
-  ServiceCategory,
+  string,
   { en: string; hi: string }
 > = {
   BRIDAL: { en: 'Bridal Makeup', hi: 'ब्राइडल मेकअप' },
@@ -129,3 +129,60 @@ export const SERVICE_CATEGORY_LABELS: Record<
   SKIN_PREPARATION: { en: 'Skin Preparation', hi: 'स्किन प्रिपरेशन' },
   HAIR_STYLING: { en: 'Basic Hair Styling', hi: 'बेसिक हेयर स्टाइलिंग' },
 };
+
+export const DEFAULT_SERVICE_CATEGORIES: ServiceCategoryDefinition[] = Object.entries(
+  SERVICE_CATEGORY_LABELS
+).map(([code, labels]) => ({
+  code,
+  label_en: labels.en,
+  label_hi: labels.hi,
+}));
+
+export function toServiceCategoryCode(labelEn: string): string {
+  const cleaned = labelEn
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return cleaned.slice(0, 40);
+}
+
+export function mergeServiceCategories(
+  custom?: ServiceCategoryDefinition[] | null
+): ServiceCategoryDefinition[] {
+  const map = new Map<string, ServiceCategoryDefinition>();
+  for (const def of DEFAULT_SERVICE_CATEGORIES) {
+    map.set(def.code, def);
+  }
+  for (const item of custom ?? []) {
+    if (!item?.code || !item?.label_en) continue;
+    const code = item.code.trim().toUpperCase();
+    if (!/^[A-Z0-9_]{2,40}$/.test(code)) continue;
+    map.set(code, {
+      code,
+      label_en: item.label_en.trim(),
+      label_hi: (item.label_hi || item.label_en).trim(),
+    });
+  }
+  return Array.from(map.values());
+}
+
+export function getServiceCategoryLabel(
+  code: string,
+  language: 'en' | 'hi',
+  categories?: ServiceCategoryDefinition[] | null
+): string {
+  const match = categories?.find((c) => c.code === code);
+  if (match) {
+    return language === 'hi' ? match.label_hi || match.label_en : match.label_en;
+  }
+  const builtIn = SERVICE_CATEGORY_LABELS[code];
+  if (builtIn) {
+    return builtIn[language];
+  }
+  return code
+    .split('_')
+    .filter(Boolean)
+    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
+    .join(' ');
+}

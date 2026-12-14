@@ -36,7 +36,7 @@ export type SyncStatus =
   | 'CONFLICT'
   | 'AWAITING_CONFIGURATION';
 
-export type ServiceCategory =
+export type DefaultServiceCategory =
   | 'BRIDAL'
   | 'PARTY'
   | 'ENGAGEMENT'
@@ -46,6 +46,14 @@ export type ServiceCategory =
   | 'EYELASH_EXTENSIONS'
   | 'SKIN_PREPARATION'
   | 'HAIR_STYLING';
+
+export type ServiceCategory = DefaultServiceCategory | (string & {});
+
+export interface ServiceCategoryDefinition {
+  code: string;
+  label_en: string;
+  label_hi: string;
+}
 
 export interface AdminUser {
   id: string;

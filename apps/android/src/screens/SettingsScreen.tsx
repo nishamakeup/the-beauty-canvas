@@ -50,6 +50,7 @@ export function SettingsScreen() {
   const [syncLogs, setSyncLogs] = useState<SyncLog[]>([]);
   const [newPassword, setNewPassword] = useState('');
   const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const loadSettings = useCallback(async () => {
     try {
@@ -93,6 +94,8 @@ export function SettingsScreen() {
   };
 
   const handleManualSync = async () => {
+    if (syncing) return;
+    setSyncing(true);
     try {
       const res = await triggerManualSheetsSync();
       await loadSettings();
@@ -102,6 +105,8 @@ export function SettingsScreen() {
       );
     } catch (err) {
       Alert.alert('Sync Error', err instanceof Error ? err.message : 'Sync failed.');
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -277,15 +282,23 @@ export function SettingsScreen() {
       {/* Google Sheets Sync Status */}
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Google Sheets Synchronisation</Text>
-        <Pressable onPress={handleManualSync} style={styles.secondaryBtn}>
-          <Text style={styles.secondaryBtnText}>Run Full Sync Now</Text>
+        <Pressable
+          disabled={syncing}
+          onPress={handleManualSync}
+          style={[styles.secondaryBtn, syncing && { opacity: 0.6 }]}
+        >
+          <Text style={styles.secondaryBtnText}>
+            {syncing ? 'Syncing to Google Sheets...' : 'Run Full Sync Now'}
+          </Text>
         </Pressable>
         {syncLogs.slice(0, 5).map((log) => (
           <View key={log.id} style={styles.syncRow}>
             <Text style={styles.syncTitle}>
               {log.enquiry_code || 'CATALOG'} • {log.direction} • {log.status}
             </Text>
-            <Text style={styles.syncDetail}>{log.details}</Text>
+            <Text style={styles.syncDetail} numberOfLines={3}>
+              {log.details}
+            </Text>
           </View>
         ))}
       </View>

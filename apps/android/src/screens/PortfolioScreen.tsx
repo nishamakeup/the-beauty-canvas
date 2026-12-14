@@ -1,8 +1,17 @@
-import { SERVICE_CATEGORY_LABELS, type BrandPalette } from '@beauty-canvas/shared-constants';
-import type { PortfolioItem, ServiceCategory } from '@beauty-canvas/shared-types';
+import {
+  getServiceCategoryLabel,
+  mergeServiceCategories,
+  type BrandPalette,
+} from '@beauty-canvas/shared-constants';
+import type {
+  PortfolioItem,
+  ServiceCategory,
+  ServiceCategoryDefinition,
+} from '@beauty-canvas/shared-types';
 import { validatePortfolioFile } from '@beauty-canvas/validation';
+import { useFocusEffect } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -18,23 +27,26 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CategoryPicker } from '../components/CategoryPicker';
 import { useAppLanguage } from '../context/AppLanguageContext';
 import { useAppTheme } from '../context/AppThemeContext';
 import {
   deletePortfolioItem,
   fetchAllPortfolioItems,
+  fetchServiceCategories,
   togglePortfolioPublish,
   updatePortfolioItemDetails,
   uploadPortfolioPhoto,
 } from '../lib/api';
-
-const CATEGORIES = Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategory[];
 
 export function PortfolioScreen() {
   const { language } = useAppLanguage();
   const { palette } = useAppTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const [items, setItems] = useState<PortfolioItem[]>([]);
+  const [categories, setCategories] = useState<ServiceCategoryDefinition[]>(() =>
+    mergeServiceCategories()
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
@@ -55,7 +67,12 @@ export function PortfolioScreen() {
   const loadItems = useCallback(async () => {
     setRefreshing(true);
     try {
-      setItems(await fetchAllPortfolioItems());
+      const [portfolioList, cats] = await Promise.all([
+        fetchAllPortfolioItems(),
+        fetchServiceCategories(),
+      ]);
+      setItems(portfolioList);
+      setCategories(cats);
     } catch {
       // ignore
     } finally {
@@ -63,9 +80,11 @@ export function PortfolioScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    loadItems();
-  }, [loadItems]);
+  useFocusEffect(
+    useCallback(() => {
+      loadItems();
+    }, [loadItems])
+  );
 
   const handlePickImage = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -228,7 +247,7 @@ export function PortfolioScreen() {
 
                 <View style={{ flex: 1 }}>
                   <Text style={styles.catLabel}>
-                    {SERVICE_CATEGORY_LABELS[item.category]?.[language] ?? item.category} • #{item.display_order}
+                    {getServiceCategoryLabel(item.category, language, categories)} • #{item.display_order}
                   </Text>
                   <Text style={styles.itemTitle}>
                     {language === 'hi' ? item.title_hi : item.title_en}
@@ -280,26 +299,15 @@ export function PortfolioScreen() {
               {pickedUri ? <Image source={{ uri: pickedUri }} style={styles.previewImg} /> : null}
 
               <Text style={styles.label}>Category</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 6 }}>
-                <View style={{ flexDirection: 'row', gap: 6 }}>
-                  {CATEGORIES.map((cat) => (
-                    <Pressable
-                      key={cat}
-                      onPress={() => setCategory(cat)}
-                      style={[styles.catChip, category === cat && styles.catChipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.catChipText,
-                          category === cat && { color: palette.white },
-                        ]}
-                      >
-                        {SERVICE_CATEGORY_LABELS[cat].en}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </ScrollView>
+              <CategoryPicker
+                categories={categories}
+                selectedCode={category}
+                onSelectCode={setCategory}
+                onCategoryAdded={(updated, newCode) => {
+                  setCategories(updated);
+                  setCategory(newCode);
+                }}
+              />
 
               <Text style={styles.label}>Title (English) *</Text>
               <TextInput
@@ -404,7 +412,7 @@ export function PortfolioScreen() {
                 )}
                 <View style={{ padding: 12 }}>
                   <Text style={styles.catLabel}>
-                    {SERVICE_CATEGORY_LABELS[previewItem.category].en}
+                    {getServiceCategoryLabel(previewItem.category, 'en', categories)}
                   </Text>
                   <Text style={styles.itemTitle}>{previewItem.title_en}</Text>
                   <Text style={styles.itemCaption}>{previewItem.caption_en}</Text>

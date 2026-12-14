@@ -1,16 +1,21 @@
-import { SERVICE_CATEGORY_LABELS } from '@beauty-canvas/shared-constants';
-import type { PortfolioItem, ServiceCategory } from '@beauty-canvas/shared-types';
+import { getServiceCategoryLabel } from '@beauty-canvas/shared-constants';
+import type {
+  PortfolioItem,
+  ServiceCategory,
+  ServiceCategoryDefinition,
+} from '@beauty-canvas/shared-types';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface PortfolioSectionProps {
   items: PortfolioItem[];
+  categories?: ServiceCategoryDefinition[];
   loading: boolean;
   error: string | null;
 }
 
-export function PortfolioSection({ items, loading, error }: PortfolioSectionProps) {
+export function PortfolioSection({ items, categories, loading, error }: PortfolioSectionProps) {
   const { language, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | ServiceCategory>('ALL');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -96,7 +101,7 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                       : 'border border-[var(--tbc-border)] bg-[var(--tbc-bg)] text-[var(--tbc-ink)] hover:bg-[var(--tbc-champagne)]'
                   }`}
                 >
-                  {SERVICE_CATEGORY_LABELS[cat]?.[language] ?? cat}
+                  {getServiceCategoryLabel(cat, language, categories)}
                 </button>
               ))}
             </div>
@@ -155,7 +160,7 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
                   </div>
                   <div className="p-4">
                     <p className="text-[11px] font-semibold tracking-[0.16em] text-[var(--tbc-taupe)] uppercase">
-                      {SERVICE_CATEGORY_LABELS[item.category]?.[language] ?? item.category}
+                      {getServiceCategoryLabel(item.category, language, categories)}
                     </p>
                     <h3 className="font-editorial mt-1 text-xl font-medium text-[var(--tbc-ink)]">
                       {title}
@@ -232,7 +237,7 @@ export function PortfolioSection({ items, loading, error }: PortfolioSectionProp
 
             <div className="p-5 sm:p-6">
               <p className="text-xs font-semibold tracking-[0.16em] text-[var(--tbc-taupe)] uppercase">
-                {SERVICE_CATEGORY_LABELS[activeItem.category]?.[language] ?? activeItem.category}
+                {getServiceCategoryLabel(activeItem.category, language, categories)}
               </p>
               <h3 className="font-editorial mt-1 text-2xl font-medium text-[var(--tbc-ink)]">
                 {language === 'hi' ? activeItem.title_hi : activeItem.title_en}

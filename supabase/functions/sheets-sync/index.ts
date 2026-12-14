@@ -1,6 +1,10 @@
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { getCorsHeaders, jsonResponse } from '../_shared/cors.ts';
-import { syncEnquiryToSheets, syncServicesCatalogToSheets } from '../_shared/sheets.ts';
+import {
+  syncAllEnquiriesToSheets,
+  syncEnquiryToSheets,
+  syncServicesCatalogToSheets,
+} from '../_shared/sheets.ts';
 import { requireAdminUser } from '../_shared/supabaseAdmin.ts';
 
 serve(async (req) => {
@@ -27,19 +31,19 @@ serve(async (req) => {
       return jsonResponse(result, 200, corsHeaders);
     }
 
-    // Full sync
-    const { data: enquiries } = await adminClient
-      .from('enquiries')
-      .select('id')
-      .order('created_at', { ascending: true });
-
-    const results = [];
-    for (const row of enquiries ?? []) {
-      results.push(await syncEnquiryToSheets(adminClient, row.id));
-    }
+    // Batch full sync (uses <= 3 Sheets read calls total regardless of row count)
+    const enquiriesResult = await syncAllEnquiriesToSheets(adminClient);
     const servicesResult = await syncServicesCatalogToSheets(adminClient);
 
-    return jsonResponse({ enquiries_synced: results.length, servicesResult }, 200, corsHeaders);
+    return jsonResponse(
+      {
+        enquiries_synced: enquiriesResult.enquiries_synced,
+        enquiriesResult,
+        servicesResult,
+      },
+      200,
+      corsHeaders
+    );
   } catch (err) {
     if (err instanceof Response) {
       const text = await err.text();

@@ -310,6 +310,10 @@ export function validateServiceInput(input: {
   duration_minutes: number | null;
 }): ValidationResult<typeof input> {
   const issues: ValidationIssue[] = [];
+  const cleanCategory = sanitizeText(input.category, 40).toUpperCase();
+  if (!/^[A-Z0-9_]{2,40}$/.test(cleanCategory)) {
+    issues.push({ field: 'category', code: 'CATEGORY_REQUIRED', message: 'Please select a valid category.' });
+  }
   if (sanitizeText(input.name_en, 120).length < 2) {
     issues.push({ field: 'name_en', code: 'NAME_EN_REQUIRED', message: 'English service name is required.' });
   }

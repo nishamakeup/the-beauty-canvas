@@ -1,3 +1,7 @@
+import {
+  mergeServiceCategories,
+  toServiceCategoryCode,
+} from '@beauty-canvas/shared-constants';
 import type {
   Appointment,
   AvailabilitySlot,
@@ -8,6 +12,7 @@ import type {
   FaqItem,
   NotificationPreferences,
   PortfolioItem,
+  ServiceCategoryDefinition,
   ServiceItem,
   SyncLog,
 } from '@beauty-canvas/shared-types';
@@ -434,14 +439,52 @@ export async function fetchStudioSettings(): Promise<{
 }
 
 export async function saveStudioSetting(
-  key: 'contact_info' | 'notification_preferences',
-  value: Record<string, unknown>,
+  key: 'contact_info' | 'notification_preferences' | 'service_categories',
+  value: unknown,
   isPublic: boolean
 ): Promise<void> {
   const { error } = await supabase
     .from('app_settings')
     .upsert({ key, value, is_public: isPublic }, { onConflict: 'key' });
   if (error) throw error;
+}
+
+export async function fetchServiceCategories(): Promise<ServiceCategoryDefinition[]> {
+  const { data, error } = await supabase
+    .from('app_settings')
+    .select('value')
+    .eq('key', 'service_categories')
+    .maybeSingle();
+
+  if (error || !Array.isArray(data?.value)) {
+    return mergeServiceCategories();
+  }
+  return mergeServiceCategories(data.value as ServiceCategoryDefinition[]);
+}
+
+export async function addCustomServiceCategory(
+  labelEn: string,
+  labelHi?: string
+): Promise<{ categories: ServiceCategoryDefinition[]; created: ServiceCategoryDefinition }> {
+  const trimmedEn = labelEn.trim();
+  const code = toServiceCategoryCode(trimmedEn);
+  if (trimmedEn.length < 2 || code.length < 2) {
+    throw new Error('Please enter a valid English category name (at least 2 letters/numbers).');
+  }
+
+  const current = await fetchServiceCategories();
+  if (current.some((c) => c.code === code)) {
+    throw new Error('This category already exists.');
+  }
+
+  const created: ServiceCategoryDefinition = {
+    code,
+    label_en: trimmedEn,
+    label_hi: (labelHi?.trim() || trimmedEn),
+  };
+  const updated = mergeServiceCategories([...current, created]);
+  await saveStudioSetting('service_categories', updated, true);
+  return { categories: updated, created };
 }
 
 export async function fetchAllFaqs(): Promise<FaqItem[]> {

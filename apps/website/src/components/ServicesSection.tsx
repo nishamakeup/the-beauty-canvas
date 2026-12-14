@@ -1,10 +1,11 @@
-import { SERVICE_CATEGORY_LABELS } from '@beauty-canvas/shared-constants';
-import type { ServiceItem } from '@beauty-canvas/shared-types';
+import { getServiceCategoryLabel } from '@beauty-canvas/shared-constants';
+import type { ServiceCategoryDefinition, ServiceItem } from '@beauty-canvas/shared-types';
 import { ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface ServicesSectionProps {
   services: ServiceItem[];
+  categories?: ServiceCategoryDefinition[];
   loading: boolean;
   error: string | null;
   onSelectService: (serviceId: string) => void;
@@ -12,6 +13,7 @@ interface ServicesSectionProps {
 
 export function ServicesSection({
   services,
+  categories,
   loading,
   error,
   onSelectService,
@@ -61,8 +63,11 @@ export function ServicesSection({
             {services.map((service) => {
               const name = language === 'hi' ? service.name_hi : service.name_en;
               const desc = language === 'hi' ? service.description_hi : service.description_en;
-              const categoryLabel =
-                SERVICE_CATEGORY_LABELS[service.category]?.[language] ?? service.category;
+              const categoryLabel = getServiceCategoryLabel(
+                service.category,
+                language,
+                categories
+              );
               const priceLabel =
                 service.starting_price !== null
                   ? `${t.services.startingFrom} ₹${service.starting_price.toLocaleString('en-IN')}`

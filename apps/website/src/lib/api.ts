@@ -1,4 +1,7 @@
-import { DEFAULT_CONTACT_PLACEHOLDERS } from '@beauty-canvas/shared-constants';
+import {
+  DEFAULT_CONTACT_PLACEHOLDERS,
+  mergeServiceCategories,
+} from '@beauty-canvas/shared-constants';
 import type {
   BookingRequestInput,
   BookingSubmissionResponse,
@@ -6,6 +9,7 @@ import type {
   FaqItem,
   PortfolioItem,
   PublicAvailabilitySummary,
+  ServiceCategoryDefinition,
   ServiceItem,
   TestimonialItem,
 } from '@beauty-canvas/shared-types';
@@ -346,6 +350,21 @@ export async function fetchPublicContactSettings(): Promise<BusinessContactSetti
     ...envFallback,
     ...(data.value as Partial<BusinessContactSettings>),
   };
+}
+
+export async function fetchPublicServiceCategories(): Promise<ServiceCategoryDefinition[]> {
+  if (!supabase) return mergeServiceCategories();
+  const { data, error } = await supabase
+    .from('app_settings')
+    .select('value')
+    .eq('key', 'service_categories')
+    .eq('is_public', true)
+    .maybeSingle();
+
+  if (error || !Array.isArray(data?.value)) {
+    return mergeServiceCategories();
+  }
+  return mergeServiceCategories(data.value as ServiceCategoryDefinition[]);
 }
 
 export async function submitBookingRequest(

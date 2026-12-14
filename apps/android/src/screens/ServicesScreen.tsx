@@ -1,8 +1,17 @@
-import { SERVICE_CATEGORY_LABELS, type BrandPalette } from '@beauty-canvas/shared-constants';
-import type { ServiceCategory, ServiceItem } from '@beauty-canvas/shared-types';
+import {
+  getServiceCategoryLabel,
+  mergeServiceCategories,
+  type BrandPalette,
+} from '@beauty-canvas/shared-constants';
+import type {
+  ServiceCategory,
+  ServiceCategoryDefinition,
+  ServiceItem,
+} from '@beauty-canvas/shared-types';
 import { validatePortfolioFile, validateServiceInput } from '@beauty-canvas/validation';
+import { useFocusEffect } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Alert,
   Image,
@@ -17,17 +26,24 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CategoryPicker } from '../components/CategoryPicker';
 import { useAppLanguage } from '../context/AppLanguageContext';
 import { useAppTheme } from '../context/AppThemeContext';
-import { fetchAllServices, saveServiceItem, uploadServiceImage } from '../lib/api';
-
-const CATEGORIES = Object.keys(SERVICE_CATEGORY_LABELS) as ServiceCategory[];
+import {
+  fetchAllServices,
+  fetchServiceCategories,
+  saveServiceItem,
+  uploadServiceImage,
+} from '../lib/api';
 
 export function ServicesScreen() {
   const { language, t } = useAppLanguage();
   const { palette } = useAppTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
   const [services, setServices] = useState<ServiceItem[]>([]);
+  const [categories, setCategories] = useState<ServiceCategoryDefinition[]>(() =>
+    mergeServiceCategories()
+  );
   const [refreshing, setRefreshing] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -47,7 +63,12 @@ export function ServicesScreen() {
   const loadServices = useCallback(async () => {
     setRefreshing(true);
     try {
-      setServices(await fetchAllServices());
+      const [svcs, cats] = await Promise.all([
+        fetchAllServices(),
+        fetchServiceCategories(),
+      ]);
+      setServices(svcs);
+      setCategories(cats);
     } catch {
       // ignore
     } finally {
@@ -55,9 +76,11 @@ export function ServicesScreen() {
     }
   }, []);
 
-  useEffect(() => {
-    loadServices();
-  }, [loadServices]);
+  useFocusEffect(
+    useCallback(() => {
+      loadServices();
+    }, [loadServices])
+  );
 
   const openModal = (svc?: ServiceItem) => {
     if (svc) {
@@ -199,7 +222,7 @@ export function ServicesScreen() {
             <View style={styles.rowBetween}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.catLabel}>
-                  #{svc.display_order} • {SERVICE_CATEGORY_LABELS[svc.category]?.[language] ?? svc.category}
+                  #{svc.display_order} • {getServiceCategoryLabel(svc.category, language, categories)}
                 </Text>
                 <Text style={styles.svcName}>
                   {language === 'hi' ? svc.name_hi : svc.name_en}
@@ -235,26 +258,15 @@ export function ServicesScreen() {
               </Text>
 
               <Text style={styles.label}>Category</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 6 }}>
-                <View style={{ flexDirection: 'row', gap: 6 }}>
-                  {CATEGORIES.map((cat) => (
-                    <Pressable
-                      key={cat}
-                      onPress={() => setCategory(cat)}
-                      style={[styles.catChip, category === cat && styles.catChipActive]}
-                    >
-                      <Text
-                        style={[
-                          styles.catChipText,
-                          category === cat && { color: palette.white },
-                        ]}
-                      >
-                        {SERVICE_CATEGORY_LABELS[cat].en}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </ScrollView>
+              <CategoryPicker
+                categories={categories}
+                selectedCode={category}
+                onSelectCode={setCategory}
+                onCategoryAdded={(updated, newCode) => {
+                  setCategories(updated);
+                  setCategory(newCode);
+                }}
+              />
 
               <Text style={styles.label}>Service Name (English) *</Text>
               <TextInput

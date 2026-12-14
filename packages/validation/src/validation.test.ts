@@ -86,17 +86,28 @@ describe('validation package', () => {
     expect(invalid.issues[0].code).toBe('END_BEFORE_START');
   });
 
-  it('allows null starting price for services and rejects negative prices', () => {
+  it('allows null starting price and owner-defined custom categories', () => {
     const nullableOk = validateServiceInput({
-      name_en: 'Bridal Makeup',
-      name_hi: 'ब्राइडल मेकअप',
-      description_en: 'Bespoke bridal artistry with skin prep.',
-      description_hi: 'स्किन प्रेप के साथ ब्राइडल मेकअप।',
-      category: 'BRIDAL',
+      name_en: 'Airbrush Makeup',
+      name_hi: 'एयरब्रश मेकअप',
+      description_en: 'Lightweight airbrush bridal base artistry.',
+      description_hi: 'हल्का एयरब्रश ब्राइडल बेस मेकअप।',
+      category: 'AIRBRUSH_MAKEUP',
       starting_price: null,
       duration_minutes: 180,
     });
     expect(nullableOk.valid).toBe(true);
+
+    const invalidCategory = validateServiceInput({
+      name_en: 'Bridal Makeup',
+      name_hi: 'ब्राइडल मेकअप',
+      description_en: 'Bespoke bridal artistry with skin prep.',
+      description_hi: 'स्किन प्रेप के साथ ब्राइडल मेकअप।',
+      category: '!',
+      starting_price: null,
+      duration_minutes: 120,
+    });
+    expect(invalidCategory.valid).toBe(false);
 
     const negativePrice = validateServiceInput({
       name_en: 'Bridal Makeup',
