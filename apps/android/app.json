@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "THE BEAUTY CANVAS",
+    "slug": "the-beauty-canvas-admin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7F3EE"
+    },
+    "android": {
+      "package": "com.thebeautycanvas.nishasharma.admin",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#493B36"
+      },
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "plugins": [
+      "./plugins/withReleaseSigning",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#C99C98"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow THE BEAUTY CANVAS to access your photos to upload portfolio and service images."
+        }
+      ],
+      "expo-font",
+      "expo-asset"
+    ],
+    "extra": {
+      "appSubtitle": "Nisha Sharma — Business Dashboard",
+      "distribution": "PRIVATE_APK_ONLY"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.expo/
+.expo-shared/
+apps/website/dist/
+apps/android/android/
+apps/android/ios/
+apps/android/.expo/
+
+# Environment & Secrets (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# Android signing keys & keystores (NEVER commit signing keys)
+*.jks
+*.keystore
+key.properties
+secrets/
+google-services.json
+GoogleService-Info.plist
+*.p12
+*.pem
+
+# Generated APKs / AABs (keep release builds outside git)
+*.apk
+*.aab
+
+# Supabase local state
+supabase/.branches
+supabase/.temp
+.supabase/
+
+# Logs & OS files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tsbuildinfo
+
+# Test artifacts
+coverage/
+playwright-report/
+test-results/

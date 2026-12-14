@@ -1,0 +1,44 @@
+project_id = "the-beauty-canvas"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["https://localhost:5173"]
+jwt_expiry = 3600
+enable_signup = false
+
+[functions.submit-booking]
+verify_jwt = false
+
+[functions.sheets-webhook]
+verify_jwt = false
+
+[functions.admin-onboarding]
+verify_jwt = false
+
+[functions.confirm-enquiry]
+verify_jwt = true
+
+[functions.update-enquiry-status]
+verify_jwt = true
+
+[functions.send-notification]
+verify_jwt = true
+
+[functions.sheets-sync]
+verify_jwt = true

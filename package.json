@@ -1,0 +1,23 @@
+{
+  "name": "the-beauty-canvas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "THE BEAUTY CANVAS by Nisha Sharma — Public Website, Private Android App, Supabase Backend & Automation",
+  "workspaces": [
+    "packages/*",
+    "apps/website",
+    "apps/android"
+  ],
+  "scripts": {
+    "dev:website": "npm --workspace=@beauty-canvas/website run dev",
+    "build:website": "npm --workspace=@beauty-canvas/website run build",
+    "test:website": "npm --workspace=@beauty-canvas/website run test",
+    "dev:android": "npm --workspace=@beauty-canvas/android run start",
+    "typecheck:packages": "npm --workspace=@beauty-canvas/shared-types run typecheck && npm --workspace=@beauty-canvas/shared-constants run typecheck && npm --workspace=@beauty-canvas/validation run typecheck",
+    "test:validation": "npm --workspace=@beauty-canvas/validation run test",
+    "test": "npm run typecheck:packages && npm run test:validation && npm run test:website"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
