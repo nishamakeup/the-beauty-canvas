@@ -8,7 +8,7 @@ import type {
   ServiceCategoryDefinition,
   ServiceItem,
 } from '@beauty-canvas/shared-types';
-import { validatePortfolioFile, validateServiceInput } from '@beauty-canvas/validation';
+import { validateServiceInput } from '@beauty-canvas/validation';
 import { useFocusEffect } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useMemo, useState } from 'react';
@@ -34,6 +34,7 @@ import {
   fetchServiceCategories,
   saveServiceItem,
   uploadServiceImage,
+  validatePickedImageAsset,
 } from '../lib/api';
 
 export function ServicesScreen() {
@@ -125,12 +126,9 @@ export function ServicesScreen() {
     });
     if (!res.canceled && res.assets?.[0]) {
       const asset = res.assets[0];
-      const check = validatePortfolioFile({
-        mimeType: asset.mimeType || 'image/jpeg',
-        sizeBytes: asset.fileSize ?? 1024 * 1024,
-      });
-      if (!check.valid) {
-        Alert.alert('Invalid Image', check.issues[0]?.message || 'Unsupported image file.');
+      const pickError = validatePickedImageAsset(asset);
+      if (pickError) {
+        Alert.alert('Invalid Image', pickError);
         return;
       }
       setLocalImageUri(asset.uri);

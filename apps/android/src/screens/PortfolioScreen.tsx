@@ -8,7 +8,6 @@ import type {
   ServiceCategory,
   ServiceCategoryDefinition,
 } from '@beauty-canvas/shared-types';
-import { validatePortfolioFile } from '@beauty-canvas/validation';
 import { useFocusEffect } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useMemo, useState } from 'react';
@@ -37,6 +36,7 @@ import {
   togglePortfolioPublish,
   updatePortfolioItemDetails,
   uploadPortfolioPhoto,
+  validatePickedImageAsset,
 } from '../lib/api';
 
 export function PortfolioScreen() {
@@ -102,11 +102,9 @@ export function PortfolioScreen() {
 
     if (result.canceled || !result.assets?.[0]) return;
     const asset = result.assets[0];
-    const mimeType = asset.mimeType || 'image/jpeg';
-    const sizeBytes = asset.fileSize ?? 1024 * 1024;
-    const check = validatePortfolioFile({ mimeType, sizeBytes });
-    if (!check.valid) {
-      Alert.alert('Invalid Image', check.issues[0]?.message || 'Unsupported image file.');
+    const pickError = validatePickedImageAsset(asset);
+    if (pickError) {
+      Alert.alert('Invalid Image', pickError);
       return;
     }
 
@@ -123,8 +121,10 @@ export function PortfolioScreen() {
   };
 
   const handleSaveUploadOrEdit = async () => {
-    if (!titleEn.trim() || !titleHi.trim()) {
-      Alert.alert('Required Fields', 'Please enter titles in both English and Hindi.');
+    const resolvedTitleEn = titleEn.trim();
+    const resolvedTitleHi = titleHi.trim() || resolvedTitleEn;
+    if (!resolvedTitleEn) {
+      Alert.alert('Required Field', 'Please enter a title in English.');
       return;
     }
 
@@ -132,8 +132,8 @@ export function PortfolioScreen() {
       try {
         await updatePortfolioItemDetails(editingItem.id, {
           category,
-          title_en: titleEn.trim(),
-          title_hi: titleHi.trim(),
+          title_en: resolvedTitleEn,
+          title_hi: resolvedTitleHi,
           caption_en: captionEn.trim(),
           caption_hi: captionHi.trim(),
           display_order: Number(displayOrder) || 0,
@@ -153,8 +153,8 @@ export function PortfolioScreen() {
       await uploadPortfolioPhoto({
         localUri: pickedUri,
         category,
-        title_en: titleEn.trim(),
-        title_hi: titleHi.trim(),
+        title_en: resolvedTitleEn,
+        title_hi: resolvedTitleHi,
         caption_en: captionEn.trim(),
         caption_hi: captionHi.trim(),
         display_order: Number(displayOrder) || 0,
@@ -317,7 +317,7 @@ export function PortfolioScreen() {
                 style={styles.input}
               />
 
-              <Text style={styles.label}>Title (Hindi) *</Text>
+              <Text style={styles.label}>Title (Hindi)</Text>
               <TextInput
                 value={titleHi}
                 onChangeText={setTitleHi}

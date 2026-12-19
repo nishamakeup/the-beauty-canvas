@@ -18,7 +18,156 @@ import type {
 } from '@beauty-canvas/shared-types';
 import * as FileSystem from 'expo-file-system';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { supabase } from './supabase';
+import { supabase, supabaseAnonKey, supabaseUrl } from './supabase';
+
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB Supabase bucket limit
+const MAX_RAW_PICK_BYTES = 35 * 1024 * 1024; // 35 MB pre-compression limit
+
+/**
+ * Pre-compression check for gallery images (allows camera HEIC/high-res files
+ * since prepareCompressedJpeg resizes & converts to <= 5 MB JPEG before upload).
+ */
+export function validatePickedImageAsset(asset: {
+  mimeType?: string | null;
+  fileSize?: number | null;
+}): string | null {
+  if (asset.mimeType && !asset.mimeType.toLowerCase().startsWith('image/')) {
+    return 'Please select an image file.';
+  }
+  if (typeof asset.fileSize === 'number' && asset.fileSize > MAX_RAW_PICK_BYTES) {
+    return 'Selected photo is larger than 35 MB. Please choose a smaller photograph.';
+  }
+  return null;
+}
+
+function encodeStoragePath(objectPath: string): string {
+  return objectPath
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
+}
+
+async function getActiveAccessToken(): Promise<string> {
+  const { data: sessionData, error } = await supabase.auth.getSession();
+  if (error) {
+    throw new Error(error.message || 'Authentication check failed.');
+  }
+  if (sessionData.session?.access_token) {
+    return sessionData.session.access_token;
+  }
+  const { data: refreshed, error: refreshErr } = await supabase.auth.refreshSession();
+  if (refreshErr || !refreshed.session?.access_token) {
+    throw new Error('Your login session expired. Please sign in again.');
+  }
+  return refreshed.session.access_token;
+}
+
+/**
+ * Uses Expo's native OkHttp binary upload instead of JS Blob/FormData,
+ * avoiding React Native's "Network request failed" bug in @supabase/storage-js.
+ */
+async function uploadLocalJpegToBucket(
+  bucket: 'portfolio-private' | 'portfolio-public' | 'service-images',
+  objectPath: string,
+  localUri: string,
+  upsert = true
+): Promise<void> {
+  const baseUrl = supabaseUrl.replace(/\/+$/, '');
+  if (!baseUrl || !supabaseAnonKey) {
+    throw new Error('Supabase configuration is missing.');
+  }
+
+  const accessToken = await getActiveAccessToken();
+  const targetUrl = `${baseUrl}/storage/v1/object/${bucket}/${encodeStoragePath(objectPath)}`;
+
+  const result = await FileSystem.uploadAsync(targetUrl, localUri, {
+    httpMethod: 'POST',
+    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+    headers: {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'image/jpeg',
+      'x-upsert': upsert ? 'true' : 'false',
+      'cache-control': 'max-age=3600',
+    },
+  });
+
+  if (result.status < 200 || result.status >= 300) {
+    let detail = result.body || `HTTP ${result.status}`;
+    try {
+      const parsed = JSON.parse(result.body);
+      detail = parsed?.message || parsed?.error || detail;
+    } catch {
+      // keep raw text
+    }
+    throw new Error(`Storage upload failed (${result.status}): ${detail}`);
+  }
+}
+
+async function prepareCompressedJpeg(
+  sourceUri: string,
+  maxWidth: number,
+  initialQuality: number
+): Promise<string> {
+  const firstPass = await ImageManipulator.manipulateAsync(
+    sourceUri,
+    [{ resize: { width: maxWidth } }],
+    { compress: initialQuality, format: ImageManipulator.SaveFormat.JPEG }
+  );
+
+  const info = await FileSystem.getInfoAsync(firstPass.uri);
+  if (info.exists && 'size' in info && info.size <= MAX_UPLOAD_BYTES) {
+    return firstPass.uri;
+  }
+
+  // Fallback tighter compression if a huge raw image stays above 5 MB
+  const secondPass = await ImageManipulator.manipulateAsync(
+    firstPass.uri,
+    [{ resize: { width: Math.min(maxWidth, 1080) } }],
+    { compress: 0.65, format: ImageManipulator.SaveFormat.JPEG }
+  );
+  await FileSystem.deleteAsync(firstPass.uri, { idempotent: true }).catch(() => undefined);
+
+  const secondInfo = await FileSystem.getInfoAsync(secondPass.uri);
+  if (secondInfo.exists && 'size' in secondInfo && secondInfo.size > MAX_UPLOAD_BYTES) {
+    await FileSystem.deleteAsync(secondPass.uri, { idempotent: true }).catch(() => undefined);
+    throw new Error('Compressed image is still larger than 5 MB. Please choose a smaller photograph.');
+  }
+  return secondPass.uri;
+}
+
+async function copyPrivateObjectToPublic(objectPath: string): Promise<string> {
+  const tempRoot = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
+  if (!tempRoot) {
+    throw new Error('Local cache directory unavailable on this device.');
+  }
+
+  const { data: signedData, error: signErr } = await supabase.storage
+    .from('portfolio-private')
+    .createSignedUrl(objectPath, 120);
+
+  if (signErr || !signedData?.signedUrl) {
+    throw new Error(
+      signErr?.message ||
+        'Master photograph could not be read from private storage. Please delete this draft and re-upload it.'
+    );
+  }
+
+  const tempUri = `${tempRoot}pub-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  try {
+    const dlRes = await FileSystem.downloadAsync(signedData.signedUrl, tempUri);
+    if (dlRes.status < 200 || dlRes.status >= 300) {
+      throw new Error(
+        `Private master photograph is missing (HTTP ${dlRes.status}). Please delete this draft and re-upload it.`
+      );
+    }
+    await uploadLocalJpegToBucket('portfolio-public', objectPath, dlRes.uri, true);
+    return supabase.storage.from('portfolio-public').getPublicUrl(objectPath).data.publicUrl;
+  } finally {
+    await FileSystem.deleteAsync(tempUri, { idempotent: true }).catch(() => undefined);
+  }
+}
 
 async function invokeAdminFunction<T>(functionName: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke(functionName, { body });
@@ -211,21 +360,13 @@ export async function uploadServiceImage(localUri: string, serviceSlug: string):
   image_path: string;
   image_url: string;
 }> {
-  const manipulated = await ImageManipulator.manipulateAsync(
-    localUri,
-    [{ resize: { width: 1200 } }],
-    { compress: 0.82, format: ImageManipulator.SaveFormat.JPEG }
-  );
-  const base64 = await FileSystem.readAsStringAsync(manipulated.uri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
-  const bytes = base64ToUint8Array(base64);
+  const compressedUri = await prepareCompressedJpeg(localUri, 1200, 0.82);
   const path = `${serviceSlug}-${Date.now()}.jpg`;
-  const { error } = await supabase.storage.from('service-images').upload(path, bytes, {
-    contentType: 'image/jpeg',
-    upsert: true,
-  });
-  if (error) throw error;
+  try {
+    await uploadLocalJpegToBucket('service-images', path, compressedUri, true);
+  } finally {
+    await FileSystem.deleteAsync(compressedUri, { idempotent: true }).catch(() => undefined);
+  }
   const { data: urlData } = supabase.storage.from('service-images').getPublicUrl(path);
   return { image_path: path, image_url: urlData.publicUrl };
 }
@@ -253,67 +394,36 @@ export async function uploadPortfolioPhoto(params: {
 }): Promise<PortfolioItem> {
   params.onProgress?.(15);
 
-  const mainImg = await ImageManipulator.manipulateAsync(
-    params.localUri,
-    [{ resize: { width: 1440 } }],
-    { compress: 0.84, format: ImageManipulator.SaveFormat.JPEG }
-  );
+  const mainUri = await prepareCompressedJpeg(params.localUri, 1440, 0.84);
   params.onProgress?.(35);
 
-  const thumbImg = await ImageManipulator.manipulateAsync(
-    params.localUri,
-    [{ resize: { width: 640 } }],
-    { compress: 0.78, format: ImageManipulator.SaveFormat.JPEG }
-  );
+  const thumbUri = await prepareCompressedJpeg(params.localUri, 640, 0.78);
   params.onProgress?.(55);
 
-  const mainBase64 = await FileSystem.readAsStringAsync(mainImg.uri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
-  const thumbBase64 = await FileSystem.readAsStringAsync(thumbImg.uri, {
-    encoding: FileSystem.EncodingType.Base64,
-  });
-
-  const fileKey = `${params.category.toLowerCase()}/${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}.jpg`;
-  const thumbKey = `${params.category.toLowerCase()}/thumb-${Date.now()}-${Math.random()
-    .toString(36)
-    .slice(2, 8)}.jpg`;
-
-  const mainBytes = base64ToUint8Array(mainBase64);
-  const thumbBytes = base64ToUint8Array(thumbBase64);
-
-  // Always store master copy in private bucket
-  const { error: privErr } = await supabase.storage
-    .from('portfolio-private')
-    .upload(fileKey, mainBytes, { contentType: 'image/jpeg', upsert: false });
-  if (privErr) throw privErr;
-
-  const { error: privThumbErr } = await supabase.storage
-    .from('portfolio-private')
-    .upload(thumbKey, thumbBytes, { contentType: 'image/jpeg', upsert: false });
-  if (privThumbErr) throw privThumbErr;
-
-  params.onProgress?.(75);
+  const slug = params.category.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const fileKey = `${slug}/${stamp}.jpg`;
+  const thumbKey = `${slug}/thumb-${stamp}.jpg`;
 
   let publicUrl: string | null = null;
   let thumbnailUrl: string | null = null;
 
-  // Only copy into public bucket when published
-  if (params.is_published) {
-    const { error: pubErr } = await supabase.storage
-      .from('portfolio-public')
-      .upload(fileKey, mainBytes, { contentType: 'image/jpeg', upsert: true });
-    if (pubErr) throw pubErr;
+  try {
+    // Always store master copy in private bucket
+    await uploadLocalJpegToBucket('portfolio-private', fileKey, mainUri, false);
+    await uploadLocalJpegToBucket('portfolio-private', thumbKey, thumbUri, false);
+    params.onProgress?.(75);
 
-    const { error: pubThumbErr } = await supabase.storage
-      .from('portfolio-public')
-      .upload(thumbKey, thumbBytes, { contentType: 'image/jpeg', upsert: true });
-    if (pubThumbErr) throw pubThumbErr;
-
-    publicUrl = supabase.storage.from('portfolio-public').getPublicUrl(fileKey).data.publicUrl;
-    thumbnailUrl = supabase.storage.from('portfolio-public').getPublicUrl(thumbKey).data.publicUrl;
+    // Only copy into public bucket when published
+    if (params.is_published) {
+      await uploadLocalJpegToBucket('portfolio-public', fileKey, mainUri, true);
+      await uploadLocalJpegToBucket('portfolio-public', thumbKey, thumbUri, true);
+      publicUrl = supabase.storage.from('portfolio-public').getPublicUrl(fileKey).data.publicUrl;
+      thumbnailUrl = supabase.storage.from('portfolio-public').getPublicUrl(thumbKey).data.publicUrl;
+    }
+  } finally {
+    await FileSystem.deleteAsync(mainUri, { idempotent: true }).catch(() => undefined);
+    await FileSystem.deleteAsync(thumbUri, { idempotent: true }).catch(() => undefined);
   }
 
   params.onProgress?.(90);
@@ -336,7 +446,14 @@ export async function uploadPortfolioPhoto(params: {
     .select('*')
     .single();
 
-  if (error) throw error;
+  if (error) {
+    // Roll back orphan storage files if DB insert fails
+    await supabase.storage.from('portfolio-private').remove([fileKey, thumbKey]).catch(() => undefined);
+    if (params.is_published) {
+      await supabase.storage.from('portfolio-public').remove([fileKey, thumbKey]).catch(() => undefined);
+    }
+    throw error;
+  }
   params.onProgress?.(100);
   return data as PortfolioItem;
 }
@@ -347,31 +464,12 @@ export async function togglePortfolioPublish(item: PortfolioItem): Promise<Portf
   let thumbnailUrl: string | null = null;
 
   if (nextPublished) {
-    const { data: blob, error: dlErr } = await supabase.storage
-      .from('portfolio-private')
-      .download(item.storage_path);
-    if (dlErr || !blob) throw dlErr ?? new Error('Unable to read private master image');
-
-    const { error: pubErr } = await supabase.storage
-      .from('portfolio-public')
-      .upload(item.storage_path, blob, { contentType: 'image/jpeg', upsert: true });
-    if (pubErr) throw pubErr;
-
-    publicUrl = supabase.storage
-      .from('portfolio-public')
-      .getPublicUrl(item.storage_path).data.publicUrl;
-
+    publicUrl = await copyPrivateObjectToPublic(item.storage_path);
     if (item.thumbnail_path) {
-      const { data: thumbBlob } = await supabase.storage
-        .from('portfolio-private')
-        .download(item.thumbnail_path);
-      if (thumbBlob) {
-        await supabase.storage
-          .from('portfolio-public')
-          .upload(item.thumbnail_path, thumbBlob, { contentType: 'image/jpeg', upsert: true });
-        thumbnailUrl = supabase.storage
-          .from('portfolio-public')
-          .getPublicUrl(item.thumbnail_path).data.publicUrl;
+      try {
+        thumbnailUrl = await copyPrivateObjectToPublic(item.thumbnail_path);
+      } catch {
+        thumbnailUrl = publicUrl;
       }
     }
   } else {
@@ -521,30 +619,4 @@ export async function triggerManualSheetsSync(): Promise<{
   servicesResult: { status: string; details: string };
 }> {
   return invokeAdminFunction('sheets-sync', { mode: 'full' });
-}
-
-function base64ToUint8Array(base64: string): Uint8Array {
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-  const lookup = new Uint8Array(256);
-  for (let i = 0; i < chars.length; i++) {
-    lookup[chars.charCodeAt(i)] = i;
-  }
-  const len = base64.length;
-  let bufferLength = len * 0.75;
-  if (base64[len - 1] === '=') bufferLength--;
-  if (base64[len - 2] === '=') bufferLength--;
-
-  const bytes = new Uint8Array(bufferLength);
-  let p = 0;
-  for (let i = 0; i < len; i += 4) {
-    const encoded1 = lookup[base64.charCodeAt(i)];
-    const encoded2 = lookup[base64.charCodeAt(i + 1)];
-    const encoded3 = lookup[base64.charCodeAt(i + 2)];
-    const encoded4 = lookup[base64.charCodeAt(i + 3)];
-
-    bytes[p++] = (encoded1 << 2) | (encoded2 >> 4);
-    if (p < bufferLength) bytes[p++] = ((encoded2 & 15) << 4) | (encoded3 >> 2);
-    if (p < bufferLength) bytes[p++] = ((encoded3 & 3) << 6) | (encoded4 & 63);
-  }
-  return bytes;
 }
